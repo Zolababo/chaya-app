@@ -6,17 +6,14 @@ import {
   formatMerchantTablePrintDimensions,
   parseMerchantTablePrintDimensions,
 } from "@/lib/merchant/merchant-table-qr-batch";
-import { buildSignedConsumerUrlsForTables } from "@/lib/tables/build-signed-consumer-table-url";
-import { getServerSiteBaseUrl } from "@/lib/notifications/site-base-url";
 import { listTenantTablesForMerchant } from "@/lib/tables/list-tenant-tables";
-import { tenantBrandingFromSettings } from "@/lib/tenant/tenant-branding";
 import { fetchTenantStoreSettings } from "@/lib/tenant/tenant-store-settings";
 
 export const dynamic = "force-dynamic";
 
 type Props = {
   params: Promise<{ tenant: string }>;
-  searchParams: Promise<{ only?: string; codes?: string; label?: string; w?: string; h?: string; size?: string }>;
+  searchParams: Promise<{ only?: string; codes?: string; label?: string; store?: string; w?: string; h?: string; size?: string }>;
 };
 
 function parseTableCodes(onlyRaw: string, codesRaw: string, activeCodes: string[]): string[] {
@@ -40,11 +37,14 @@ export default async function MerchantTablesPrintPage({ params, searchParams }: 
     listTenantTablesForMerchant(tenant),
     fetchTenantStoreSettings(tenant),
   ]);
-  const storeName = tenantBrandingFromSettings(tenant, settings).displayName;
+  /** QR 인쇄용 — 매장 설정 display_name 만. 없으면 슬러그 대체 없이 빈 문자열. */
+  const storeName = settings?.displayName?.trim() ?? "";
+  const storeNamePreview = storeName || "(매장 설정에 표시 이름 없음)";
 
   const onlyRaw = sp.only?.trim() ?? "";
   const codesRaw = sp.codes?.trim() ?? "";
   const showTableLabel = sp.label !== "0";
+  const showStoreName = sp.store !== "0";
   const dimensions = parseMerchantTablePrintDimensions(sp.w, sp.h, sp.size);
   const items = list.ok ? list.items.filter((t) => t.is_active) : [];
   const activeCodes = items.map((t) => t.table_code);
@@ -54,12 +54,6 @@ export default async function MerchantTablesPrintPage({ params, searchParams }: 
       ? items.filter((t) => selectedCodes.includes(t.table_code))
       : items;
 
-  const siteBase = getServerSiteBaseUrl();
-  const consumerUrlsByCode = buildSignedConsumerUrlsForTables(
-    tenant,
-    filtered.map((t) => t.table_code),
-    siteBase,
-  );
   const countLabel = filtered.length === items.length ? "전체" : `${filtered.length}개`;
   const sizeLabel = formatMerchantTablePrintDimensions(dimensions);
 
@@ -74,7 +68,8 @@ export default async function MerchantTablesPrintPage({ params, searchParams }: 
         </Link>
         <h1 className="mt-4 text-xl font-bold">QR 인쇄 미리보기</h1>
         <p className="mt-1 text-sm text-zinc-600">
-          {countLabel} · {sizeLabel} · {storeName} · 테이블 번호 {showTableLabel ? "표시" : "숨김"}
+          {countLabel} · {sizeLabel} · {storeNamePreview} · 가게 이름 {showStoreName ? "표시" : "숨김"} · 테이블 번호{" "}
+          {showTableLabel ? "표시" : "숨김"}
         </p>
       </div>
       {!list.ok ? (
@@ -86,8 +81,8 @@ export default async function MerchantTablesPrintPage({ params, searchParams }: 
           tenant={tenant}
           storeName={storeName}
           tables={filtered}
-          consumerUrlsByCode={consumerUrlsByCode}
           showTableLabel={showTableLabel}
+          showStoreName={showStoreName}
           dimensions={dimensions}
         />
       )}

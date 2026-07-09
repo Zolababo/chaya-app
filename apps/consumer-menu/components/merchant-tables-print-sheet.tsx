@@ -13,8 +13,8 @@ type Props = {
   tenant: string;
   storeName: string;
   tables: TenantTableRow[];
-  consumerUrlsByCode: Record<string, string>;
   showTableLabel: boolean;
+  showStoreName: boolean;
   dimensions: MerchantTablePrintDimensions;
 };
 
@@ -22,11 +22,11 @@ export function MerchantTablesPrintSheet({
   tenant,
   storeName,
   tables,
-  consumerUrlsByCode,
   showTableLabel,
+  showStoreName,
   dimensions,
 }: Props) {
-  const qrCm = merchantTablePrintQrCm(dimensions, showTableLabel);
+  const qrCm = merchantTablePrintQrCm(dimensions, showTableLabel, showStoreName);
   const tableNumPt = merchantTablePrintTableNumberPt(dimensions);
   const storeNamePt = merchantTablePrintStoreNamePt(dimensions);
   const cardStyle = {
@@ -49,23 +49,24 @@ export function MerchantTablesPrintSheet({
 
       <div className="mx-auto flex max-w-5xl flex-wrap justify-center gap-4 px-4 pb-24 pt-2 print:gap-[0.4cm] print:pb-0 print:pt-0">
         {tables.map((row) => {
-          const url = consumerUrlsByCode[row.table_code] ?? "";
           const qrSrc = merchantTableQrImagePath(tenant, row.table_code);
           return (
             <article
               key={row.id}
               style={cardStyle}
-              className="box-border flex flex-col items-center justify-center overflow-hidden rounded-xl border border-zinc-200 text-center print:break-inside-avoid print:rounded-none print:border-zinc-400"
+              className="box-border flex flex-col items-center justify-start overflow-hidden rounded-xl border border-zinc-200 text-center print:break-inside-avoid print:rounded-none print:border-zinc-400"
             >
-              <p
-                className="max-w-full truncate font-semibold leading-tight text-zinc-500"
-                style={{ fontSize: `${storeNamePt}pt` }}
-              >
-                {storeName}
-              </p>
+              {showStoreName && storeName.trim() ? (
+                <p
+                  className="mb-[0.12cm] max-w-full shrink-0 truncate font-bold leading-tight text-zinc-800 print:text-black"
+                  style={{ fontSize: `${storeNamePt}pt` }}
+                >
+                  {storeName}
+                </p>
+              ) : null}
 
               {showTableLabel ? (
-                <div className="mt-[0.15cm] shrink-0">
+                <div className="mb-[0.12cm] shrink-0">
                   <p
                     className="font-black tabular-nums leading-none text-zinc-900"
                     style={{ fontSize: `${tableNumPt}pt` }}
@@ -92,15 +93,12 @@ export function MerchantTablesPrintSheet({
                 alt={`테이블 ${row.table_code} QR`}
                 width={Math.round(qrCm * 37.8)}
                 height={Math.round(qrCm * 37.8)}
-                className="mt-auto shrink-0 object-contain"
+                className="mt-auto shrink-0 object-contain print:mt-0"
                 style={{
                   width: `${qrCm}cm`,
                   height: `${qrCm}cm`,
                 }}
               />
-              <p className="mt-[0.1cm] hidden max-w-full break-all font-mono leading-tight text-zinc-400 print:block" style={{ fontSize: "5pt" }}>
-                {url}
-              </p>
             </article>
           );
         })}

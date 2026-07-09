@@ -40,6 +40,7 @@ export function MerchantTablesQrToolbar({
   onToggleAll,
 }: Props) {
   const [showTableLabel, setShowTableLabel] = useState(true);
+  const [showStoreName, setShowStoreName] = useState(true);
   const [widthCm, setWidthCm] = useState(String(MERCHANT_TABLE_PRINT_DEFAULT_WIDTH_CM));
   const [heightCm, setHeightCm] = useState(String(MERCHANT_TABLE_PRINT_DEFAULT_HEIGHT_CM));
   const allSelected = tableCodes.length > 0 && selectedCodes.length === tableCodes.length;
@@ -48,6 +49,7 @@ export function MerchantTablesQrToolbar({
   useEffect(() => {
     const opts = readMerchantTablePrintOptions();
     setShowTableLabel(opts.showTableLabel);
+    setShowStoreName(opts.showStoreName);
     setWidthCm(String(opts.widthCm));
     setHeightCm(String(opts.heightCm));
   }, []);
@@ -58,7 +60,7 @@ export function MerchantTablesQrToolbar({
     return clampMerchantTablePrintDimensions(w, h);
   }, [widthCm, heightCm]);
 
-  const persist = (patch: Partial<{ showTableLabel: boolean; widthCm: string; heightCm: string }>) => {
+  const persist = (patch: Partial<{ showTableLabel: boolean; showStoreName: boolean; widthCm: string; heightCm: string }>) => {
     const nextW = patch.widthCm ?? widthCm;
     const nextH = patch.heightCm ?? heightCm;
     const w = parseInputCm(nextW) ?? MERCHANT_TABLE_PRINT_DEFAULT_WIDTH_CM;
@@ -66,10 +68,12 @@ export function MerchantTablesQrToolbar({
     const dims = clampMerchantTablePrintDimensions(w, h);
     const next = {
       showTableLabel: patch.showTableLabel ?? showTableLabel,
+      showStoreName: patch.showStoreName ?? showStoreName,
       widthCm: dims.widthCm,
       heightCm: dims.heightCm,
     };
     setShowTableLabel(next.showTableLabel);
+    setShowStoreName(next.showStoreName);
     setWidthCm(String(dims.widthCm));
     setHeightCm(String(dims.heightCm));
     writeMerchantTablePrintOptions(next);
@@ -83,10 +87,11 @@ export function MerchantTablesQrToolbar({
     () =>
       merchantTablesPrintHref(tenant, printTargets, {
         showTableLabel,
+        showStoreName,
         widthCm: resolvedDims.widthCm,
         heightCm: resolvedDims.heightCm,
       }),
-    [tenant, printTargets, showTableLabel, resolvedDims.widthCm, resolvedDims.heightCm],
+    [tenant, printTargets, showTableLabel, showStoreName, resolvedDims.widthCm, resolvedDims.heightCm],
   );
   const exportHref = useMemo(
     () => merchantTablesExportHref(tenant, printTargets),
@@ -181,6 +186,21 @@ export function MerchantTablesQrToolbar({
         <label className="mt-2.5 flex cursor-pointer items-start gap-2">
           <input
             type="checkbox"
+            checked={showStoreName}
+            onChange={(e) => persist({ showStoreName: e.target.checked })}
+            className="mt-0.5 size-4 rounded border-[#D1D5DB]"
+          />
+          <span className="text-xs font-semibold leading-relaxed text-[#4B5563] dark:text-zinc-300">
+            가게 이름 함께 인쇄
+            <span className="mt-0.5 block font-medium text-[#9CA3AF]">
+              QR 위에 매장 표시명이 나옵니다. 더보기 → 매장 설정에서 이름을 바꿀 수 있어요.
+            </span>
+          </span>
+        </label>
+
+        <label className="mt-2.5 flex cursor-pointer items-start gap-2">
+          <input
+            type="checkbox"
             checked={showTableLabel}
             onChange={(e) => persist({ showTableLabel: e.target.checked })}
             className="mt-0.5 size-4 rounded border-[#D1D5DB]"
@@ -188,7 +208,7 @@ export function MerchantTablesQrToolbar({
           <span className="text-xs font-semibold leading-relaxed text-[#4B5563] dark:text-zinc-300">
             테이블 번호 함께 인쇄
             <span className="mt-0.5 block font-medium text-[#9CA3AF]">
-              QR 위·아래에 번호가 함께 나옵니다. 끄면 QR만 인쇄됩니다.
+              가게 이름 아래에 번호·「테이블」 글자가 나옵니다. 끄면 QR만 인쇄됩니다.
             </span>
           </span>
         </label>

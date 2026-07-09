@@ -12,6 +12,7 @@ export type MerchantTablePrintDimensions = {
 
 export type MerchantTablePrintOptions = MerchantTablePrintDimensions & {
   showTableLabel: boolean;
+  showStoreName: boolean;
 };
 
 const PRINT_OPTS_KEY = "chaya_merchant_table_print_opts_v3";
@@ -66,9 +67,10 @@ export function formatMerchantTablePrintDimensions({ widthCm, heightCm }: Mercha
 export function merchantTablePrintQrCm(
   dims: MerchantTablePrintDimensions,
   showTableLabel: boolean,
+  showStoreName = true,
 ): number {
   const padCm = 0.35;
-  const storeLineCm = 0.55;
+  const storeLineCm = showStoreName ? 0.7 : 0;
   const labelBlockCm = showTableLabel ? 1.05 : 0;
   const innerW = dims.widthCm - padCm * 2;
   const innerH = dims.heightCm - padCm * 2 - storeLineCm - labelBlockCm;
@@ -81,7 +83,7 @@ export function merchantTablePrintTableNumberPt(dims: MerchantTablePrintDimensio
 }
 
 export function merchantTablePrintStoreNamePt(dims: MerchantTablePrintDimensions): number {
-  return Math.round(Math.min(Math.max(dims.widthCm * 1.35, 6), 9));
+  return Math.round(Math.min(Math.max(dims.widthCm * 2.1, 8), 13));
 }
 
 function readLegacyV2Size(): MerchantTablePrintDimensions | null {
@@ -100,6 +102,7 @@ function readLegacyV2Size(): MerchantTablePrintDimensions | null {
 export function readMerchantTablePrintOptions(): MerchantTablePrintOptions {
   const fallback: MerchantTablePrintOptions = {
     showTableLabel: true,
+    showStoreName: true,
     widthCm: MERCHANT_TABLE_PRINT_DEFAULT_WIDTH_CM,
     heightCm: MERCHANT_TABLE_PRINT_DEFAULT_HEIGHT_CM,
   };
@@ -112,12 +115,14 @@ export function readMerchantTablePrintOptions(): MerchantTablePrintOptions {
     }
     const j = JSON.parse(raw) as {
       showTableLabel?: unknown;
+      showStoreName?: unknown;
       widthCm?: unknown;
       heightCm?: unknown;
     };
     const dims = parseMerchantTablePrintDimensions(j.widthCm, j.heightCm);
     return {
       showTableLabel: j.showTableLabel !== false,
+      showStoreName: j.showStoreName !== false,
       ...dims,
     };
   } catch {
@@ -133,6 +138,7 @@ export function writeMerchantTablePrintOptions(opts: MerchantTablePrintOptions):
       PRINT_OPTS_KEY,
       JSON.stringify({
         showTableLabel: opts.showTableLabel,
+        showStoreName: opts.showStoreName,
         widthCm: dims.widthCm,
         heightCm: dims.heightCm,
       }),
@@ -156,11 +162,13 @@ export function merchantTablesPrintHref(
     q.set("codes", tableCodes.join(","));
   }
   const showLabel = opts?.showTableLabel ?? stored.showTableLabel;
+  const showStore = opts?.showStoreName ?? stored.showStoreName;
   const dims = clampMerchantTablePrintDimensions(
     opts?.widthCm ?? stored.widthCm,
     opts?.heightCm ?? stored.heightCm,
   );
   q.set("label", showLabel ? "1" : "0");
+  q.set("store", showStore ? "1" : "0");
   q.set("w", String(dims.widthCm));
   q.set("h", String(dims.heightCm));
   return `/m/${tEnc}/tables/print?${q}`;
