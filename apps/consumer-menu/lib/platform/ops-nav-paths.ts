@@ -15,6 +15,7 @@ export function opsNavMatch(pathname: string, tab: OpsNavTab): boolean {
     case "settings":
       return (
         pathname.startsWith("/ops/settings") ||
+        pathname.startsWith("/ops/quick-open") ||
         pathname.startsWith("/ops/merchants") ||
         pathname.startsWith("/ops/audit")
       );
@@ -30,6 +31,7 @@ export const OPS_CONSOLE_PATH_PREFIXES = [
   "/ops/revenue",
   "/ops/settings",
   "/ops/search",
+  "/ops/quick-open",
   "/ops/merchants",
   "/ops/audit",
 ] as const;

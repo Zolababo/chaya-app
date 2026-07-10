@@ -15,6 +15,7 @@ export const OPS_PRIMARY_NAV: { id: OpsNavTab; href: string; label: string }[] =
 
 /** PC 사이드바 2차 링크 (설정 하위) */
 export const OPS_SECONDARY_NAV: { href: string; label: string; matchPrefix: string }[] = [
+  { href: "/ops/quick-open", label: "현장 개설", matchPrefix: "/ops/quick-open" },
   { href: "/ops/merchants", label: "점주 멤버십", matchPrefix: "/ops/merchants" },
   { href: "/ops/audit", label: "감사 로그", matchPrefix: "/ops/audit" },
 ];

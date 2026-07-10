@@ -11,6 +11,13 @@ export const dynamic = "force-dynamic";
 
 const SETTING_LINKS = [
   {
+    href: "/ops/quick-open",
+    icon: "🏪",
+    bg: "bg-[rgba(91,107,248,0.18)]",
+    name: "현장 매장 개설",
+    desc: "영업 중 1분 개설 · 샘플 메뉴·QR",
+  },
+  {
     href: "/ops/merchants",
     icon: "👤",
     bg: "bg-[rgba(91,107,248,0.12)]",

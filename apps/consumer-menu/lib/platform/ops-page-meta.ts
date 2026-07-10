@@ -21,6 +21,9 @@ export function getOpsPageMeta(pathname: string): OpsPageMeta {
   if (pathname.startsWith("/ops/settings")) {
     return { title: "시스템 설정", breadcrumb: "CHAYA Admin / 설정" };
   }
+  if (pathname.startsWith("/ops/quick-open")) {
+    return { title: "현장 개설", breadcrumb: "CHAYA Admin / 현장 개설" };
+  }
   if (pathname.startsWith("/ops/merchants")) {
     return { title: "점주 멤버십", breadcrumb: "CHAYA Admin / 점주" };
   }
