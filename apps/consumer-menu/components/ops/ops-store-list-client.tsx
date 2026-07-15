@@ -167,17 +167,32 @@ export function OpsStoreListClient({ stores }: Props) {
 
   return (
     <div>
-      <OpsPageHero
-        title="매장 관리"
-        subtitle={`전체 ${stores.length}개 매장 · 건강점수 및 실시간 지표`}
-      />
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <OpsPageHero
+          title="매장 관리"
+          subtitle={`전체 ${stores.length}개 매장 · 건강점수 및 실시간 지표`}
+        />
+        <Link
+          href="/ops/quick-open"
+          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#5B6BF8] px-4 text-sm font-extrabold text-white transition hover:bg-[#4A5AE8]"
+        >
+          <span aria-hidden>＋</span>
+          새 매장 개설
+        </Link>
+      </div>
 
       {toolbar}
 
       {filtered.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-ops-border px-4 py-8 text-center text-sm text-ops-muted">
-          조건에 맞는 매장이 없습니다.
-        </p>
+        <div className="rounded-xl border border-dashed border-ops-border px-4 py-8 text-center">
+          <p className="text-sm text-ops-muted">조건에 맞는 매장이 없습니다.</p>
+          <Link
+            href="/ops/quick-open"
+            className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#5B6BF8] px-4 text-sm font-extrabold text-white"
+          >
+            새 매장 개설
+          </Link>
+        </div>
       ) : wideLandscape && detailStore ? (
         <div className={opsStoresTwoPaneClass}>
           <div className={opsStoresListPaneClass}>

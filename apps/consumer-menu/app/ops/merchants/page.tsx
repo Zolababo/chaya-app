@@ -219,10 +219,18 @@ export default async function OpsMerchantsPage({ searchParams }: Props) {
         </p>
       ) : null}
 
-      <section className="mb-8 rounded-xl border border-ops-border bg-ops-surface p-4 text-sm text-ops-subtle">
-        <h2 className="text-base font-semibold text-ops-text">현장에서 새 매장 추가 (운영자)</h2>
+      <section className="mb-8 rounded-xl border border-[rgba(91,107,248,0.35)] bg-[rgba(91,107,248,0.1)] p-4 text-sm text-ops-subtle">
+        <h2 className="text-base font-semibold text-ops-text">현장에서 새 매장 추가</h2>
         <p className="mt-2">
-          별도 &quot;매장 등록&quot; 화면은 없습니다. 아래 폼에서 <strong className="text-ops-text">매장 주소(슬러그)</strong>를 정하고 점주 계정만 만들면, 그 순간 URL이 생깁니다.
+          영업 현장에서는{" "}
+          <a href="/ops/quick-open" className="font-semibold text-[#5B6BF8] underline underline-offset-2">
+            현장 매장 개설
+          </a>
+          을 쓰세요. 가게 이름 + 사장님 연락처만으로 계정·승인·샘플 메뉴·테이블 QR까지 한 번에 열립니다.
+        </p>
+        <p className="mt-2">
+          이 화면은 <strong className="text-ops-text">역할·승인·연결 삭제</strong> 등 정밀 관리용입니다. 아래 폼에서{" "}
+          <strong className="text-ops-text">매장 주소(슬러그)</strong>와 점주 계정을 직접 정할 수 있습니다.
         </p>
         <ul className="mt-2 list-inside list-disc space-y-1">
           <li>
@@ -230,14 +238,13 @@ export default async function OpsMerchantsPage({ searchParams }: Props) {
             <span className="font-mono text-ops-text">/m/mapo-bibim-2/…</span>
           </li>
           <li>한글만 입력하면 글자가 지워질 수 있으니, <strong className="text-ops-text">영문·숫자·하이픈</strong>으로 정하는 것을 권장합니다.</li>
-          <li>메뉴는 소장(owner) 또는 메뉴 담당(menu_editor)이 로그인 후 <strong className="text-ops-text">메뉴 관리</strong>에서 넣습니다.</li>
           <li>
             기본은 <strong className="text-ops-text">승인 후</strong> 점주앱이 열립니다. 아래 목록에서 「승인」을 누르면 즉시 이용 가능합니다. (테스트만 할 때는 초대 폼의
-            「초대 직시 접속 허용」을 켜세요.)
+            「초대 즉시 접속 허용」을 켜세요.)
           </li>
         </ul>
         <p className="mt-2 text-xs text-ops-muted">
-          자세한 단계·다음 기능 로드맵은 저장소 <span className="font-mono text-ops-subtle">docs/MERCHANT_FIELD_ONBOARDING.md</span> 를 참고하세요.
+          자세한 단계: <span className="font-mono text-ops-subtle">docs/MERCHANT_FIELD_ONBOARDING.md</span>
         </p>
       </section>
 
@@ -329,7 +336,7 @@ export default async function OpsMerchantsPage({ searchParams }: Props) {
                 className="mt-1 h-4 w-4 shrink-0 rounded border-ops-border bg-ops-surface-3 accent-[#5B6BF8]"
               />
               <span>
-                <span className="font-semibold">초대 직시 접속 허용</span>
+                <span className="font-semibold">초대 즉시 접속 허용</span>
                 <span className="mt-0.5 block text-xs font-normal text-ops-muted">
                   체크하면 승인 절차 없이 바로 점주앱에 들어갈 수 있습니다. 현장 계약·본인 확인 전에는 끄는 것을 권장합니다.
                 </span>

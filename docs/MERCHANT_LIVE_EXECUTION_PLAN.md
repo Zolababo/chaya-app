@@ -7,13 +7,15 @@
 - 점주가 `m/login` 후 근무 시간 동안 재로그인 없이 운영 가능
 - 주문 상태 변경/메뉴 수정이 실제 매장에서 반복 가능
 - 운영자가 점주 초대/권한/tenant 연결을 표준 절차로 처리 가능
-- **현장에서 신규 매장을 `/ops/merchants` 한 화면으로 연다** — 전체 그림·체크리스트는 `docs/MERCHANT_FIELD_ONBOARDING.md` 참고
+- **현장에서 신규 매장은 `/ops/quick-open`(또는 매장 관리 「새 매장 개설」)으로 연다** — 전체 그림·체크리스트는 `docs/MERCHANT_FIELD_ONBOARDING.md` 참고
+- 역할·승인·연결 삭제는 `/ops/merchants`
 
 ## 1) 사전 조건 (완료 여부)
 
 - [ ] `merchant_tenant_members.approved_at` 마이그레이션 적용 후 앱 배포(순서: DB → 앱)
 - [ ] `/m/login` 이메일 로그인 정상
-- [ ] `/ops/merchants` 점주 초대 정상
+- [ ] `/ops/quick-open` 현장 개설 정상 (샘플 메뉴·승인·공유 URL)
+- [ ] `/ops/merchants` 점주 초대·승인 정상 (정밀 관리)
 - [ ] `merchant_tenant_members` 연결 확인
 - [ ] 자동 로그아웃 이슈 재현되지 않음 (최소 20분 유지 테스트)
 
@@ -29,7 +31,8 @@
 
 - [ ] 각 tenant에 owner 계정 최소 1개 배정
 - [ ] staff 계정(필요 시) 배정
-- [ ] 신규 초대 후 **승인 대기** → `/ops/merchants` 에서 「승인」→ 점주 대시보드 진입까지 현장 리허설
+- [ ] `/ops/quick-open` 으로 개설 → 완료 화면 로그인 링크로 점주 대시보드 진입 리허설
+- [ ] (정밀) 신규 초대 후 **승인 대기** → `/ops/merchants` 에서 「승인」→ 대시보드 진입 리허설
 - [ ] 점주별 로그인 테스트 (실제 모바일 포함)
 
 ### C. 메뉴/카테고리 데이터 준비

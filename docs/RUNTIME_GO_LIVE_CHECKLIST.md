@@ -62,8 +62,8 @@
 
 **점주 `/m` 로그인·초대(두 가지 모드):**
 
-- **기본(테스트·SMS 없이):** Vercel에 **`NEXT_PUBLIC_MERCHANT_LOGIN_SMS` 를 넣지 않거나 `false`** 로 두면, 점주는 **이메일·비밀번호**로 `/m/login` 에 들어옵니다. `/ops/merchants` 에서도 **이메일 + 임시 비밀번호**로 초대합니다. 이때 Supabase **Email** 제공자만 켜져 있으면 됩니다.
-- **문자(SMS) 로 전환할 때만:** **`NEXT_PUBLIC_MERCHANT_LOGIN_SMS=true`** 로 배포하면 점주는 **OTP 문자** 로그인하고, `/ops/merchants` 는 **휴대폰 번호** 초대 폼만 씁니다. 다음이 필요합니다.
+- **기본(테스트·SMS 없이):** Vercel에 **`NEXT_PUBLIC_MERCHANT_LOGIN_SMS` 를 넣지 않거나 `false`** 로 두면, 점주는 **이메일·비밀번호**로 `/m/login` 에 들어옵니다. `/ops/quick-open`·`/ops/merchants` 에서도 **이메일 + 임시 비밀번호**로 초대합니다. 이때 Supabase **Email** 제공자만 켜져 있으면 됩니다.
+- **문자(SMS) 로 전환할 때만:** **`NEXT_PUBLIC_MERCHANT_LOGIN_SMS=true`** 로 배포하면 점주는 **OTP 문자** 로그인하고, `/ops/quick-open`·`/ops/merchants` 는 **휴대폰 번호** 폼만 씁니다. 다음이 필요합니다.
   1. Supabase → **Authentication** → **Providers** → **Phone** **Enabled**, **Twilio**(또는 허용 SMS 공급자) 연결.
   2. **점주는 “초대된 번호만”** 로그인합니다. 앱에서는 `signInWithOtp(..., shouldCreateUser: false)` 를 쓰므로, 이미 생성된 Auth 사용자에게만 문자가 갑니다.
 3. 모든 모드 공통: **Authentication** → **URL configuration** → **Site URL** 을 배포 호스트와 맞춥니다 (예: `https://여러분-app.vercel.app`).
@@ -132,14 +132,25 @@ values ('여기에_UUID_붙여넣기'::uuid);
 
 ---
 
-## 5단계: 점주 계정 만들기 (`/ops/merchants`)
+## 5단계: 점주 계정·매장 만들기
 
 **의미:** 운영 화면에서 점주용 Auth 사용자를 만들고 `merchant_tenant_members` 에 가게를 연결합니다. **기본은 이메일·임시 비밀번호**, `NEXT_PUBLIC_MERCHANT_LOGIN_SMS=true` 일 때만 **휴대폰** 폼이 보입니다.
+
+### 5a. 현장 권장 — `/ops/quick-open`
+
+1. `/ops/stores` → **새 매장 개설**, 또는 `/ops/quick-open` 직접 접속  
+2. **가게 이름** + 사장님 이메일(또는 휴대폰)만 입력 후 개설  
+3. 완료 화면의 로그인 링크·임시 비밀번호·손님 URL·QR 인쇄를 점주에게 전달  
+
+(샘플 메뉴는 `OPS_QUICK_OPEN_MENU_TEMPLATE`, 기본 `demo` 테넌트에서 복사. 자세한 흐름: `docs/MERCHANT_FIELD_ONBOARDING.md`)
+
+### 5b. 정밀 — `/ops/merchants`
 
 1. 운영자로 `/ops/merchants` 접속  
 2. **새 점주 초대**에 테넌트·역할 입력 후 저장  
    - **이메일 모드(기본):** 이메일 + 임시 비밀번호(6자 이상)  
-   - **SMS 모드:** 휴대폰(예: `01012345678`)
+   - **SMS 모드:** 휴대폰(예: `01012345678`)  
+3. 필요 시 목록에서 **승인** (또는 「초대 즉시 접속 허용」)
 
 끝나면 점주는 `https://여러분-app.vercel.app/m/login` 에서 **이메일·비밀번호**로 로그인하거나(SMS 모드면 **인증번호 받기 → 코드 입력**) 주문 화면으로 갑니다.
 
@@ -193,7 +204,7 @@ Wi‑Fi나 회사망이 Supabase 주소를 막으면 “로딩만 된다” 식�
 | 표 2개 만들기 | SQL Editor에 마이그레이션 두 파일 순서대로 실행 |
 | (권장) 점주 역할 Phase 4 | `20260513190000_*` → `20260514100000_*` (`/health` 의 `merchantMemberRoles` 참고) |
 | 운영자 1명 | Auth에서 유저 만들기 → `platform_operators`에 UUID insert |
-| 점주 만들기 | `/ops/merchants` 폼 또는 SQL |
+| 점주 만들기 | `/ops/quick-open`(현장) · `/ops/merchants`(정밀) 또는 SQL |
 | (선택) 점주 웹 푸시 | DB 마이그레이션 `20260512220000_*` + VAPID 세 변수 + 재배포 (`MERCHANT_MIGRATION_RUNBOOK` 5-c) |
 
 더 세부적인 점주 병행·RPC 점검은 `docs/MERCHANT_MIGRATION_RUNBOOK.md`, 실사용 실행안은 `docs/MERCHANT_LIVE_EXECUTION_PLAN.md`, 손님 주문 RPC는 `supabase/scripts/verify_guest_order_rpcs.sql` 을 참고하면 됩니다.
