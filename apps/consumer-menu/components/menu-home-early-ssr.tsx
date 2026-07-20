@@ -1,7 +1,7 @@
 import { MenuBoardServerList } from "@/components/menu-board-server-list";
 import { consumerMessages } from "@/lib/i18n/consumer-messages";
 import { getConsumerLocale } from "@/lib/i18n/get-consumer-locale";
-import { listMenusForTenantBoard } from "@/lib/menus/queries";
+import { getMenuHomeBoardList } from "@/lib/menus/menu-home-board-cache";
 
 type Props = {
   tenant: string;
@@ -14,7 +14,7 @@ type Props = {
 export async function MenuHomeEarlySsr({ tenant }: Props) {
   const locale = await getConsumerLocale();
   const m = consumerMessages(locale);
-  const result = await listMenusForTenantBoard(tenant);
+  const result = await getMenuHomeBoardList(tenant);
 
   return (
     <>

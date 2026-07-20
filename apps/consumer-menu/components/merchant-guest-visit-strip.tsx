@@ -1,5 +1,4 @@
 import type { MerchantGuestOrderContext } from "@/lib/merchant/guest-order-context";
-import { formatGuestLastVisitLine } from "@/lib/merchant/format-guest-last-visit";
 import {
   GUEST_QUEUE_DISPLAY_WINDOW_DAYS,
   guestFrequencyCountForWindow,
@@ -34,14 +33,7 @@ export function MerchantGuestVisitStrip({ guest, compact = false }: Props) {
       ? `최근 ${GUEST_QUEUE_DISPLAY_WINDOW_DAYS}일 ${freqCount}회`
       : null;
 
-  const lastLine =
-    guest.lastVisitAt && guest.lastVisitTotal != null
-      ? formatGuestLastVisitLine({
-          completedAt: guest.lastVisitAt,
-          totalPrice: guest.lastVisitTotal,
-          itemsSummary: guest.lastVisitItemsSummary ?? "",
-        })
-      : null;
+  const menuLine = guest.menuInsightLine;
 
   if (compact) {
     return (
@@ -71,8 +63,8 @@ export function MerchantGuestVisitStrip({ guest, compact = false }: Props) {
           <span className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">{freqLine}</span>
         ) : null}
       </div>
-      {lastLine ? (
-        <p className="mt-1.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">{lastLine}</p>
+      {menuLine ? (
+        <p className="mt-1.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">{menuLine}</p>
       ) : guest.tier === "first" ? (
         <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">이 매장 첫 결제완료 손님이에요.</p>
       ) : null}

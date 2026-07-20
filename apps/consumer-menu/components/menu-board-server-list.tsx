@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 import { menuCardListClass } from "@/components/menu-list-styles";
 import { menuCardClassForCategoryIndex } from "@/lib/menus/menu-category-tints";
 import { sortMenuItemsForDisplay } from "@/lib/menus/category-order";
@@ -36,16 +38,12 @@ export function MenuBoardServerList({ items, locale, id = "menu-board-ssr" }: Pr
           >
             <div className="flex items-center gap-2 py-0 sm:gap-2.5">
               {thumb ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
+                <Image
                   src={thumb}
                   alt=""
                   width={64}
                   height={64}
                   className="h-16 w-16 shrink-0 rounded-xl object-cover sm:h-16 sm:w-16"
-                  loading="lazy"
-                  decoding="async"
-                  fetchPriority="low"
                 />
               ) : (
                 <div

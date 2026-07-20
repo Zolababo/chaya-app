@@ -6,8 +6,8 @@ import type { GuestOrderErrorCode } from "@/lib/i18n/guest-order-error-codes";
 import { guestVisitClosedAfterGateScan } from "@/lib/orders/guest-visit-order-gate";
 import { sanitizeGuestSessionId } from "@/lib/orders/guest-order-validation";
 import {
-  isTableQrTokenConfigured,
   TABLE_ORDER_GATE_COOKIE,
+  tableQrVerificationBypassed,
   verifyTableOrderGate,
 } from "@/lib/security/table-qr-token";
 import { createConsumerSupabase } from "@/lib/supabase/create-consumer-client";
@@ -19,7 +19,7 @@ export async function validateGuestTableOrderGate(
   tableNo: string,
   guestSessionId?: string | null,
 ): Promise<{ ok: true } | { ok: false; code: GuestOrderErrorCode }> {
-  if (!isTableQrTokenConfigured()) return { ok: true };
+  if (tableQrVerificationBypassed()) return { ok: true };
 
   const slug = tenantSlug.trim();
   const code = tableNo.trim();

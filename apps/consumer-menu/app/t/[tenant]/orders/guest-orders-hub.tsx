@@ -96,6 +96,9 @@ export function GuestOrdersHub({
   const [loadError, setLoadError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [initialLoadSettled, setInitialLoadSettled] = useState(
+    () => ssrGuestOrdersHydrated && (!loggedIn || ssrAccountOrdersHydrated),
+  );
   const mountHydrationRef = useRef({
     skipGuest: ssrGuestOrdersHydrated,
     skipAccount: loggedIn && ssrAccountOrdersHydrated,
@@ -110,38 +113,60 @@ export function GuestOrdersHub({
       } catch {
         setOrders([]);
         setLoadError(null);
+        setInitialLoadSettled(true);
         return;
       }
 
       startTransition(async () => {
-        if (loggedIn && !options?.skipAccount) {
-          const accountRes = await listUserOrdersAction(tenant, locale);
-          if (accountRes.ok) setAccountOrders(accountRes.orders);
+        const shouldFetchAccount = loggedIn && !options?.skipAccount;
+        const shouldFetchGuest = !options?.skipGuest;
+        const guestSidValid = !!(sid && sid.length >= 8);
+
+        const accountPromise = shouldFetchAccount
+          ? listUserOrdersAction(tenant, locale)
+          : Promise.resolve(null);
+        const guestPromise =
+          shouldFetchGuest && guestSidValid
+            ? listGuestOrdersAction(tenant, sid!, locale)
+            : Promise.resolve(null);
+
+        const [accountSettled, guestSettled] = await Promise.allSettled([
+          accountPromise,
+          guestPromise,
+        ]);
+
+        if (shouldFetchAccount) {
+          const accountResult = accountSettled.status === "fulfilled" ? accountSettled.value : null;
+          if (accountResult?.ok) setAccountOrders(accountResult.orders);
         }
 
         if (options?.skipGuest) {
           setLoadError(null);
+          setInitialLoadSettled(true);
           return;
         }
 
-        if (!sid || sid.length < 8) {
+        if (!guestSidValid) {
           setOrders([]);
           setLoadError(null);
+          setInitialLoadSettled(true);
           return;
         }
 
-        const res = await listGuestOrdersAction(tenant, sid, locale);
-        if (res.ok) {
+        const guestResult = guestSettled.status === "fulfilled" ? guestSettled.value : null;
+        if (guestResult?.ok) {
           setLoadError(null);
-          setOrders(res.orders);
-          return;
+          setOrders(guestResult.orders);
+        } else if (guestResult) {
+          setOrders([]);
+          if (guestResult.errorKind === "no_client") {
+            setLoadError(m.orders.loadErrorNoClient);
+          } else {
+            setLoadError(m.orders.loadErrorRpc);
+          }
         }
-        setOrders([]);
-        if (res.errorKind === "no_client") {
-          setLoadError(m.orders.loadErrorNoClient);
-        } else {
-          setLoadError(m.orders.loadErrorRpc);
-        }
+
+        setInitialLoadSettled(true);
       });
     },
     [tenant, loggedIn, locale, m.orders.loadErrorNoClient, m.orders.loadErrorRpc],
@@ -176,10 +201,12 @@ export function GuestOrdersHub({
   }, []);
 
   useEffect(() => {
-    if (reducedMotion) return;
+    if (reducedMotion || !initialLoadSettled) return;
+    // setInterval 은 등록 직후 load() 를 부르지 않음 — 첫 tick 은 ORDER_STATUS_POLL_MS 후.
+    // 마운트 effect 가 load() 를 이미 호출하므로, interval 은 첫 load 완료(initialLoadSettled) 후 등록.
     const id = window.setInterval(() => load(), ORDER_STATUS_POLL_MS);
     return () => window.clearInterval(id);
-  }, [load, reducedMotion]);
+  }, [load, reducedMotion, initialLoadSettled]);
 
   const allOrders = useMemo(
     () => mergeAllOrdersList(orders ?? [], accountOrders),

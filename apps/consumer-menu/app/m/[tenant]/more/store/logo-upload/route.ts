@@ -7,6 +7,7 @@ import {
   requireMerchantLiveJsonAccess,
 } from "@/lib/merchant/merchant-live-api-auth";
 import { pickUploadedMenuImageUrl } from "@/lib/menus/upload-menu-image";
+import { patchTenantStoreSettings } from "@/lib/tenant/patch-tenant-store-settings";
 import { createServiceSupabase } from "@/lib/supabase/create-service-client";
 
 export const dynamic = "force-dynamic";
@@ -58,24 +59,17 @@ export async function POST(request: NextRequest, ctx: Ctx) {
     );
   }
 
-  const { error: dbErr } = await client.from("tenant_store_settings").upsert(
-    {
-      tenant_slug: auth.slug,
-      logo_url: uploaded.url,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "tenant_slug" },
-  );
-
-  if (dbErr) {
-    console.error("[logo-upload] db", dbErr.code, dbErr.message);
+  const result = await patchTenantStoreSettings(auth.slug, { logo_url: uploaded.url });
+  if (!result.ok) {
     return NextResponse.json(
       { ok: false, message: "사진은 올렸지만 매장 설정에 저장하지 못했어요." },
       { status: 500, ...MERCHANT_LIVE_JSON_HEADERS },
     );
   }
 
-  revalidatePath(`/m/${auth.slug}/more/store`);
+  revalidatePath(`/m/${encodeURIComponent(auth.slug)}`, "layout");
+  revalidatePath(`/m/${encodeURIComponent(auth.slug)}/more/store`);
+  revalidatePath(`/t/${encodeURIComponent(auth.slug)}`, "layout");
 
   return NextResponse.json({ ok: true, url: uploaded.url }, MERCHANT_LIVE_JSON_HEADERS);
 }

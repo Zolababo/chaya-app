@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 type Props = {
   displayName: string;
   logoUrl?: string | null;
@@ -21,6 +23,16 @@ function storeLabel(name: string): string {
   return name.trim() || "매장";
 }
 
+/** Tailwind h-* → px (로고 next/image width/height) */
+function logoImagePx(sizeClass: string): number {
+  if (sizeClass.includes("h-14")) return 56;
+  if (sizeClass.includes("h-12")) return 48;
+  if (sizeClass.includes("h-10")) return 40;
+  if (sizeClass.includes("h-9")) return 36;
+  if (sizeClass.includes("h-8")) return 32;
+  return 44;
+}
+
 /** 매장 로고 또는 업소명 워드마크 (로고·워드마크 중 하나만). */
 export function ConsumerStoreLogo({
   displayName,
@@ -37,11 +49,13 @@ export function ConsumerStoreLogo({
   const compact = sizeClass.includes("h-9") || sizeClass.includes("h-8");
 
   if (logoUrl?.trim()) {
+    const px = logoImagePx(sizeClass);
     return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={logoUrl}
+      <Image
+        src={logoUrl.trim()}
         alt=""
+        width={px}
+        height={px}
         className={`${sizeClass} shrink-0 ${radius} object-cover ring-2 ring-white shadow-md ring-chaya-primary/15 dark:ring-zinc-800 ${className}`}
       />
     );

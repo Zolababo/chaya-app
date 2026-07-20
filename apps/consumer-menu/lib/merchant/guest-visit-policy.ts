@@ -8,10 +8,32 @@ export const GUEST_ACTIVE_REGULAR_MIN_VISITS = 3;
 /** 주문 큐 한 줄 빈도 표시 */
 export const GUEST_QUEUE_DISPLAY_WINDOW_DAYS = 30;
 
-export const GUEST_FREQUENCY_WINDOWS = [7, 30, 90] as const;
-export type GuestFrequencyWindowDays = (typeof GUEST_FREQUENCY_WINDOWS)[number];
+/** 선호메뉴 — 누적 결제완료 방문(이번 건 포함) 기준 */
+export const GUEST_PREFERRED_MENU_MIN_LIFETIME_VISITS = 3;
+
+/** 선호메뉴 — 이전 주문 품목 수량 대비 최다 메뉴 비중 */
+export const GUEST_PREFERRED_MENU_MIN_SHARE = 0.5;
+
+/**
+ * 선호메뉴 집계 기간(일). null = 결제완료 전체 누적.
+ * 롤링 윈도우 전환 시 이 상수만 조정.
+ */
+export const GUEST_PREFERRED_MENU_LOOKBACK_DAYS: number | null = null;
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+export function preferredMenuSinceIso(nowMs = Date.now()): string | null {
+  if (GUEST_PREFERRED_MENU_LOOKBACK_DAYS == null) return null;
+  return new Date(nowMs - GUEST_PREFERRED_MENU_LOOKBACK_DAYS * MS_PER_DAY).toISOString();
+}
+
+/**
+ * 손님 식별은 guest_session_id(브라우저·기기) 추정치.
+ * 로그인·전화번호 병합 전까지 다른 기기는 별도 손님으로 집계됨.
+ */
+
+export const GUEST_FREQUENCY_WINDOWS = [7, 30, 90] as const;
+export type GuestFrequencyWindowDays = (typeof GUEST_FREQUENCY_WINDOWS)[number];
 
 export type GuestFrequencyCounts = {
   visitsLast7: number;

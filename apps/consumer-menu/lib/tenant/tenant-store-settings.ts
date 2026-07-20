@@ -9,6 +9,25 @@ import { withSupabaseReadRetry } from "@/lib/supabase/transient-retry";
 
 const KST = "Asia/Seoul";
 
+/** 기본 마이그레이션(20260601140000) 컬럼만 — 확장 컬럼 미적용 DB 폴백용 */
+const TENANT_STORE_SETTINGS_CORE_SELECT = [
+  "display_name",
+  "logo_url",
+  "intro",
+  "orders_accepting",
+  "break_start",
+  "break_end",
+].join(", ");
+
+function isMissingStoreSettingsColumnError(error: { code?: string; message?: string }): boolean {
+  const msg = (error.message ?? "").toLowerCase();
+  return (
+    error.code === "42703" ||
+    msg.includes("does not exist") ||
+    msg.includes("column") && msg.includes("tenant_store_settings")
+  );
+}
+
 export type TenantStoreSettings = {
   tenantSlug: string;
   displayName: string | null;
@@ -81,19 +100,43 @@ export const fetchTenantStoreSettings = cache(async function fetchTenantStoreSet
     return parseRow(tenant, null);
   }
 
-  const { data, error } = await withSupabaseReadRetry(() =>
+  const fullSelect = await withSupabaseReadRetry(() =>
     client.from("tenant_store_settings").select("*").eq("tenant_slug", tenant).maybeSingle(),
   );
 
-  if (error) {
-    if (error.code === "42P01" || (error.message ?? "").includes("tenant_store_settings")) {
-      return parseRow(tenant, null);
-    }
-    console.error("[fetchTenantStoreSettings]", error.code ?? "", error.message);
+  if (!fullSelect.error) {
+    return parseRow(tenant, (fullSelect.data as Record<string, unknown> | null) ?? null);
+  }
+
+  if (fullSelect.error.code === "42P01") {
     return parseRow(tenant, null);
   }
 
-  return parseRow(tenant, (data as Record<string, unknown> | null) ?? null);
+  if (isMissingStoreSettingsColumnError(fullSelect.error)) {
+    const coreSelect = await withSupabaseReadRetry(() =>
+      client
+        .from("tenant_store_settings")
+        .select(TENANT_STORE_SETTINGS_CORE_SELECT)
+        .eq("tenant_slug", tenant)
+        .maybeSingle(),
+    );
+    if (!coreSelect.error) {
+      return parseRow(tenant, (coreSelect.data as Record<string, unknown> | null) ?? null);
+    }
+    console.error(
+      "[fetchTenantStoreSettings] core fallback",
+      coreSelect.error.code ?? "",
+      coreSelect.error.message,
+    );
+    return parseRow(tenant, null);
+  }
+
+  console.error(
+    "[fetchTenantStoreSettings]",
+    fullSelect.error.code ?? "",
+    fullSelect.error.message,
+  );
+  return parseRow(tenant, null);
 });
 
 function kstMinutesNow(nowMs = Date.now()): number {

@@ -1,6 +1,19 @@
-import type { OrderLineSummary } from "@/lib/orders/format-order-line-summary";
+import {
+  qualifyGuestPreferredMenu,
+  resolveGuestPreferredMenu,
+  type GuestPreferredMenuOptions,
+  type GuestPreferredMenuOrder,
+  type GuestPreferredMenuResult,
+} from "@/lib/merchant/guest-preferred-menu";
+import {
+  parseOrderLineSummaries,
+  type OrderLineSummary,
+} from "@/lib/orders/format-order-line-summary";
 
 const KST = "Asia/Seoul";
+
+export type { GuestPreferredMenuOptions, GuestPreferredMenuOrder, GuestPreferredMenuResult };
+export { qualifyGuestPreferredMenu, resolveGuestPreferredMenu };
 
 export function formatGuestVisitDateKst(iso: string): string {
   const t = Date.parse(iso);
@@ -18,6 +31,11 @@ export function formatGuestItemsBrief(lines: OrderLineSummary[], maxNames = 2): 
   const text = names.join(", ");
   const extra = lines.length - maxNames;
   return extra > 0 ? `${text} 외 ${extra}개` : text;
+}
+
+export function formatGuestPreferredMenuLine(menuName: string): string {
+  const name = menuName.trim();
+  return name ? `선호메뉴 · ${name}` : "";
 }
 
 export function formatGuestLastVisitLine(input: {

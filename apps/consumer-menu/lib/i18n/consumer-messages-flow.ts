@@ -207,8 +207,8 @@ const KO: FlowMessageTree = {
     counterVisitTotalHint: "진행 중인 주문 합계입니다. 나갈 때 카운터에서 결제해 주세요.",
   },
   payment: {
-    offlineLead: "주문 후 카운터에서 결제해주세요",
-    offlineRest: "식사 마친 후 카운터로 와주시면 돼요",
+    offlineLead: "식사 후 카운터에서 결제해주세요",
+    offlineRest: "",
   },
   status: {
     pending: "접수됨",
@@ -330,8 +330,8 @@ const EN: FlowMessageTree = {
     counterVisitTotalHint: "Total of in-progress orders. Pay at the counter when you leave.",
   },
   payment: {
-    offlineLead: "Pay at the counter after ordering",
-    offlineRest: "Come to the counter when you're ready to pay.",
+    offlineLead: "Pay at the counter after your meal",
+    offlineRest: "",
   },
   status: {
     pending: "Received",
@@ -443,7 +443,7 @@ const JA: FlowMessageTree = {
     counterVisitTotal: EN.orders.counterVisitTotal,
     counterVisitTotalHint: EN.orders.counterVisitTotalHint,
   },
-  payment: { offlineLead: "お支払いはレジで", offlineRest: "お願いします。このアプリは注文内容と金額の確認のみです。" },
+  payment: { offlineLead: "お食事後、レジでお支払いください", offlineRest: "" },
   status: {
     pending: "受付済み",
     accepted: "確認済み",
@@ -543,7 +543,7 @@ const ZH_HANS: FlowMessageTree = {
     claimed: "已将 {count} 笔游客订单关联到账户。",
     orderLinkAria: "查看订单详情",
   },
-  payment: { offlineLead: "请在柜台", offlineRest: "付款。本应用仅显示订单与金额。" },
+  payment: { offlineLead: "用餐后请到柜台付款", offlineRest: "" },
   status: {
     pending: "已接单",
     accepted: "已确认",
@@ -581,7 +581,7 @@ const ZH_HANT: FlowMessageTree = {
   ...ZH_HANS,
   cart: { ...ZH_HANS.cart, pageTitle: "確認訂單", pageIntro: "購物車僅保存在本瀏覽器。下單後可在此查看，請至櫃台付款。", loading: "正在載入購物車…", empty: "購物車是空的。請從菜單或詳情頁加入餐點。", emptyCta: "返回菜單", noteLabel: "備註", submit: "送至廚房", submitPending: "正在送出…" },
   orders: { ...ZH_HANS.orders, pageTitle: "訂單狀態", pageIntro: "訪客訂單僅顯示在本瀏覽器。", loading: "正在載入訂單…", claimed: "已將 {count} 筆訪客訂單連結到帳戶。" },
-  payment: { offlineLead: "請至櫃台", offlineRest: "付款。本應用僅顯示訂單與金顡。" },
+  payment: { offlineLead: "用餐後請至櫃台付款", offlineRest: "" },
   status: { ...ZH_HANS.status, completed: "已結帳" },
   orderDetail: { ...ZH_HANS.orderDetail, receivedTitle: "訂單已送出", toMenu: "返回菜單" },
 };

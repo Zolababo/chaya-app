@@ -16,12 +16,6 @@ export default async function BarrierFreeMenuPage({ params, searchParams }: Prop
   const result = await listMenusForTenantBoard(tenant);
   const categories = collectCategories(result.items);
 
-  const dataLabel = !result.ok
-    ? m.barrierFree.dataFail
-    : result.source === "demo"
-      ? m.barrierFree.dataDemo
-      : m.barrierFree.dataDb;
-
   return (
     <div className="space-y-3" aria-labelledby="barrier-free-heading">
       <h1 id="barrier-free-heading" className="sr-only">
@@ -44,8 +38,6 @@ export default async function BarrierFreeMenuPage({ params, searchParams }: Prop
       ) : null}
 
       <BarrierFreeMenuClient tenant={tenant} items={result.items} categories={categories} />
-
-      <p className="text-center text-xs text-chaya-muted dark:text-zinc-500">{dataLabel}</p>
     </div>
   );
 }

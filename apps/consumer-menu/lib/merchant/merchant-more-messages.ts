@@ -14,6 +14,9 @@ export function merchantMoreFlashMessage(
   if (section === "store" && code === "saved") {
     return { kind: "ok", text: "매장 설정을 저장했습니다." };
   }
+  if (section === "store" && code === "empty_name") {
+    return { kind: "error", text: "매장명을 입력해 주세요." };
+  }
   if (section === "store" && code === "logo_upload") {
     return {
       kind: "error",

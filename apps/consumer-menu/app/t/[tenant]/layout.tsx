@@ -10,6 +10,7 @@ import { SessionHeaderFallback } from "@/components/header-fallback";
 import { TenantSessionHeader } from "@/components/tenant-session-header";
 import { SkipToMainLink } from "@/components/skip-to-main-link";
 import { InvalidTableQueryBanner } from "@/components/invalid-table-query-banner";
+import { TableQrEntryErrorBanner } from "@/components/table-qr-entry-error-banner";
 import { TenantTableQuerySync } from "@/components/tenant-table-query-sync";
 import { ConsumerEasyModeProvider } from "@/lib/consumer/consumer-easy-mode-context";
 import { TenantTablesProvider } from "@/lib/consumer/tenant-tables-context";
@@ -20,6 +21,8 @@ import { chayaConsumerPwaBrand, chayaPwaMetadataIcons } from "@/lib/pwa/chaya-pw
 import { tenantBrandingFromSettings } from "@/lib/tenant/tenant-branding";
 import { chayaConsumerShellClass } from "@/lib/responsive/chaya-app-shell";
 import { fetchTenantStoreSettings } from "@/lib/tenant/tenant-store-settings";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -69,6 +72,7 @@ export default async function TenantLayout({
           <ConsumerTenantShellDeferred tenant={tenant} />
           <Suspense fallback={<SessionHeaderFallback />}>
             <TenantSessionHeader tenant={tenant} />
+            <TableQrEntryErrorBanner />
             <InvalidTableQueryBanner tenant={tenant} />
             <TenantTableQuerySync tenant={tenant} />
           </Suspense>

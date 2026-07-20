@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useFormStatus } from "react-dom";
 import { ImagePlus, Trash2 } from "lucide-react";
 
 import { updateMerchantStoreProfileFromForm } from "@/app/m/[tenant]/more/actions";
@@ -21,7 +22,6 @@ import {
 } from "@/lib/merchant/merchant-more-sub-styles";
 import type { MerchantStoreFocus } from "@/lib/merchant/merchant-store-settings-focus";
 import { uploadMerchantLogoFile } from "@/lib/merchant/upload-merchant-logo-client";
-import { rethrowNextNavigation } from "@/lib/navigation/rethrow-next-navigation";
 import type { TenantStoreSettings } from "@/lib/tenant/tenant-store-settings";
 import { getTenantBranding } from "@/lib/tenant/tenant-branding";
 
@@ -31,6 +31,15 @@ type Props = {
   canEdit: boolean;
   focus?: MerchantStoreFocus | null;
 };
+
+function SaveButton({ disabled }: { disabled: boolean }) {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" disabled={pending || disabled} className={merchantSaveBtnClass}>
+      {pending ? "저장 중…" : "저장"}
+    </button>
+  );
+}
 
 export function MerchantStoreSettingsForm({ tenant, settings, canEdit, focus }: Props) {
   const fallback = getTenantBranding(tenant);
@@ -43,64 +52,37 @@ export function MerchantStoreSettingsForm({ tenant, settings, canEdit, focus }: 
   const [logoBusy, setLogoBusy] = useState(false);
   const [logoPickError, setLogoPickError] = useState<string | null>(null);
   const [logoSavedHint, setLogoSavedHint] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pendingLogoUrl, setPendingLogoUrl] = useState<string | null>(null);
 
-  const formRef = useRef<HTMLFormElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const uploadedLogoUrl = useRef<string | null>(null);
 
   useEffect(() => {
     setLogoPreview(settings.logoUrl ?? "");
     setPreviewName(settings.displayName ?? fallback.displayName);
     setClearLogo(false);
-    uploadedLogoUrl.current = null;
+    setPendingLogoUrl(null);
   }, [settings.logoUrl, settings.displayName, fallback.displayName]);
 
   const effectiveLogo = clearLogo ? null : logoPreview.trim() || null;
 
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setSaveError(null);
-
-    const form = formRef.current;
-    if (!form) return;
-
-    const fd = new FormData(form);
-
-    if (uploadedLogoUrl.current) {
-      fd.set("logo_url", uploadedLogoUrl.current);
-    } else if (showLogoUrl) {
-      fd.set("logo_url", String(fd.get("logo_url") ?? "").trim());
-    } else {
-      fd.set("logo_url", "");
-    }
-
-    fd.delete("logo_file");
-
-    startTransition(async () => {
-      try {
-        await updateMerchantStoreProfileFromForm(fd);
-      } catch (err) {
-        rethrowNextNavigation(err);
-        setSaveError("저장하지 못했어요. 잠시 후 다시 시도해 주세요.");
-      }
-    });
-  };
-
   return (
-    <form ref={formRef} onSubmit={onSubmit} className="space-y-3">
+    <form action={updateMerchantStoreProfileFromForm} className="space-y-3">
       <input type="hidden" name="tenant_slug" value={tenant} />
       <input type="hidden" name="clear_logo" value={clearLogo ? "1" : "0"} />
+      {clearLogo ? <input type="hidden" name="logo_url" value="" /> : null}
+      {pendingLogoUrl ? <input type="hidden" name="logo_url" value={pendingLogoUrl} /> : null}
 
       <section className={merchantSubCardClass}>
         <div className={`${merchantSubCardBodyClass} space-y-4`}>
           <div>
-            <label className={merchantFieldLabelClass}>매장명</label>
+            <label className={merchantFieldLabelClass} htmlFor="merchant-display-name">
+              매장명
+            </label>
             <input
+              id="merchant-display-name"
               name="display_name"
               type="text"
-              defaultValue={displayNameDefault}
+              value={previewName}
               maxLength={80}
               disabled={!canEdit}
               className={merchantFieldInputClass}
@@ -116,7 +98,9 @@ export function MerchantStoreSettingsForm({ tenant, settings, canEdit, focus }: 
               {MERCHANT_IMAGE_UPLOAD_HINT} · 없으면 매장명이 강조 표시돼요
             </p>
             <div className="mb-3 rounded-xl border border-dashed border-[#E5E7EB] bg-[#FAFAFA] p-3 dark:border-zinc-700 dark:bg-zinc-900/50">
-              <p className="mb-2 text-[10px] font-bold uppercase tracking-wide text-[#9CA3AF]">손님 화면 미리보기</p>
+              <p className="mb-2 text-[10px] font-bold uppercase tracking-wide text-[#9CA3AF]">
+                손님 화면 미리보기
+              </p>
               <ConsumerSessionHeaderPreview
                 displayName={previewName.trim() || displayNameDefault}
                 logoUrl={effectiveLogo}
@@ -157,7 +141,7 @@ export function MerchantStoreSettingsForm({ tenant, settings, canEdit, focus }: 
                               if (fileRef.current) fileRef.current.value = "";
                               return;
                             }
-                            uploadedLogoUrl.current = result.url;
+                            setPendingLogoUrl(result.url);
                             setClearLogo(false);
                             setLogoPreview(result.url);
                             setShowLogoUrl(false);
@@ -190,18 +174,17 @@ export function MerchantStoreSettingsForm({ tenant, settings, canEdit, focus }: 
                   >
                     {showLogoUrl ? "URL 입력 닫기 ›" : "또는 URL로 입력 ›"}
                   </button>
-                  {showLogoUrl ? (
+                  {showLogoUrl && !clearLogo && !pendingLogoUrl ? (
                     <input
                       name="logo_url"
                       type="url"
-                      defaultValue={clearLogo ? "" : settings.logoUrl ?? ""}
-                      readOnly={clearLogo}
+                      defaultValue={settings.logoUrl ?? ""}
                       disabled={!canEdit}
                       className={merchantFieldInputClass}
                       placeholder="https://..."
                       autoFocus={focus === "logo"}
                       onChange={() => {
-                        uploadedLogoUrl.current = null;
+                        setPendingLogoUrl(null);
                         setClearLogo(false);
                       }}
                     />
@@ -215,7 +198,8 @@ export function MerchantStoreSettingsForm({ tenant, settings, canEdit, focus }: 
                 onClick={() => {
                   setClearLogo(true);
                   setLogoPreview("");
-                  uploadedLogoUrl.current = null;
+                  setPendingLogoUrl(null);
+                  setShowLogoUrl(false);
                   if (fileRef.current) fileRef.current.value = "";
                 }}
                 className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-[#DC2626]"
@@ -228,16 +212,8 @@ export function MerchantStoreSettingsForm({ tenant, settings, canEdit, focus }: 
         </div>
       </section>
 
-      {saveError ? (
-        <p role="alert" className="text-sm font-semibold text-[#DC2626]">
-          {saveError}
-        </p>
-      ) : null}
-
       {canEdit ? (
-        <button type="submit" disabled={pending || logoBusy} className={merchantSaveBtnClass}>
-          {pending ? "저장 중…" : "저장"}
-        </button>
+        <SaveButton disabled={logoBusy || !previewName.trim()} />
       ) : (
         <p className="rounded-[10px] bg-[#F2F3F5] px-3 py-2.5 text-xs font-medium text-[#4B5563] dark:bg-zinc-900">
           매장 설정 변경은 소장(owner) 계정만 가능합니다.

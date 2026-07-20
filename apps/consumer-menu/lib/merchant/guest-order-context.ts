@@ -2,7 +2,15 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { formatGuestItemsBrief } from "@/lib/merchant/format-guest-last-visit";
+import {
+  formatGuestItemsBrief,
+  formatGuestPreferredMenuLine,
+  formatGuestLastVisitLine,
+} from "@/lib/merchant/format-guest-last-visit";
+import {
+  qualifyGuestPreferredMenu,
+  type GuestPreferredMenuOptions,
+} from "@/lib/merchant/guest-preferred-menu";
 import { formatGuestLabel } from "@/lib/merchant/guest-label";
 import {
   buildGuestFrequencyCounts,
@@ -27,6 +35,8 @@ export type MerchantGuestOrderContext = {
   lastVisitAt: string | null;
   lastVisitTotal: number | null;
   lastVisitItemsSummary: string | null;
+  preferredMenuName: string | null;
+  menuInsightLine: string | null;
 };
 
 type CompletedHistoryRow = {
@@ -69,6 +79,7 @@ function buildContextForOrder(
   orderId: string,
   status: string,
   history: CompletedHistoryRow[],
+  preferredMenuOpts: GuestPreferredMenuOptions,
 ): MerchantGuestOrderContext {
   const others = history.filter((h) => h.id !== orderId);
   const priorCompletedCount = others.length;
@@ -80,6 +91,24 @@ function buildContextForOrder(
 
   const last = others.length > 0 ? others[others.length - 1]! : null;
   const lastLines = last ? parseOrderLineSummaries(last.items) : [];
+  const lastItemsSummary = last ? formatGuestItemsBrief(lastLines) : null;
+  const preferred = qualifyGuestPreferredMenu(visitNumber, others, preferredMenuOpts);
+  const preferredMenuName = preferred?.menuName ?? null;
+  const menuInsightLine = preferred
+    ? formatGuestPreferredMenuLine(preferred.menuName)
+    : last && lastItemsSummary
+      ? formatGuestLastVisitLine({
+          completedAt: last.completed_at,
+          totalPrice: last.total_price,
+          itemsSummary: lastItemsSummary,
+        })
+      : last
+        ? formatGuestLastVisitLine({
+            completedAt: last.completed_at,
+            totalPrice: last.total_price,
+            itemsSummary: "",
+          })
+        : null;
 
   return {
     guestLabel: formatGuestLabel(guestSessionId),
@@ -92,10 +121,16 @@ function buildContextForOrder(
     visitConfirmed,
     lastVisitAt: last?.completed_at ?? null,
     lastVisitTotal: last?.total_price ?? null,
-    lastVisitItemsSummary: last ? formatGuestItemsBrief(lastLines) : null,
+    lastVisitItemsSummary: lastItemsSummary,
+    preferredMenuName,
+    menuInsightLine,
   };
 }
 
+/**
+ * 주문 큐 렌더 시 배치 조회 — 접수·조리 흐름과 분리.
+ * 결제완료(status=completed)만 집계. 취소·진행 중 주문 제외.
+ */
 export async function buildGuestOrderContexts(
   tenantSlug: string,
   orders: { id: string; guest_session_id: string | null; status: string }[],
@@ -130,6 +165,8 @@ export async function buildGuestOrderContexts(
 
   if (error || !data) return out;
 
+  const activeMenuIds = await loadActiveMenuIds(client, slug);
+
   const historyBySession = new Map<string, CompletedHistoryRow[]>();
   for (const raw of data as Record<string, unknown>[]) {
     const sid = sanitizeGuestSessionId(
@@ -146,10 +183,28 @@ export async function buildGuestOrderContexts(
     const sid = sessionByOrderId.get(order.id);
     if (!sid) continue;
     const history = historyBySession.get(sid) ?? [];
-    out.set(order.id, buildContextForOrder(sid, order.id, order.status, history));
+    out.set(
+      order.id,
+      buildContextForOrder(sid, order.id, order.status, history, { activeMenuIds }),
+    );
   }
 
   return out;
+}
+
+async function loadActiveMenuIds(
+  client: NonNullable<ReturnType<typeof createServiceSupabase>>,
+  tenantSlug: string,
+): Promise<ReadonlySet<string>> {
+  const { data, error } = await withSupabaseReadRetry(() =>
+    client.from("ChayaMenus").select("id").eq("tenant_slug", tenantSlug),
+  );
+  if (error || !data) return new Set();
+  const ids = new Set<string>();
+  for (const row of data as { id?: unknown }[]) {
+    if (typeof row.id === "string" && row.id.trim()) ids.add(row.id.trim());
+  }
+  return ids;
 }
 
 export async function recordCompletedStoreVisit(

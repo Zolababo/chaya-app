@@ -1,5 +1,24 @@
 export type OrderLineSummary = { name: string; quantity: number };
 
+export type OrderLineMenuAggregate = {
+  menuId: string | null;
+  name: string;
+  quantity: number;
+  /** menu_id 우선, 없으면 이름(레거시 주문). */
+  aggregateKey: string;
+};
+
+function readLineName(o: Record<string, unknown>): string {
+  if (typeof o.name === "string") return o.name.trim();
+  if (typeof o.menu_name === "string") return o.menu_name.trim();
+  return "";
+}
+
+function readLineMenuId(o: Record<string, unknown>): string | null {
+  const id = typeof o.id === "string" ? o.id.trim() : "";
+  return id || null;
+}
+
 function coerceItemsArray(raw: unknown): unknown[] {
   if (Array.isArray(raw)) return raw;
   if (typeof raw === "string") {
@@ -28,15 +47,30 @@ export function parseOrderLineSummaries(raw: unknown): OrderLineSummary[] {
   for (const row of coerceItemsArray(raw)) {
     if (!row || typeof row !== "object") continue;
     const o = row as Record<string, unknown>;
-    const name =
-      typeof o.name === "string"
-        ? o.name.trim()
-        : typeof o.menu_name === "string"
-          ? o.menu_name.trim()
-          : "";
+    const name = readLineName(o);
     if (!name) continue;
     const qty = num(o.quantity) ?? num(o.qty) ?? 1;
     out.push({ name, quantity: Math.max(1, Math.floor(qty)) });
+  }
+  return out;
+}
+
+/** 선호메뉴 집계 — menu_id 기준(이름 변경에도 동일 메뉴로 묶음). */
+export function parseOrderLinesForMenuAggregation(raw: unknown): OrderLineMenuAggregate[] {
+  const out: OrderLineMenuAggregate[] = [];
+  for (const row of coerceItemsArray(raw)) {
+    if (!row || typeof row !== "object") continue;
+    const o = row as Record<string, unknown>;
+    const menuId = readLineMenuId(o);
+    const name = readLineName(o);
+    if (!menuId && !name) continue;
+    const qty = num(o.quantity) ?? num(o.qty) ?? 1;
+    out.push({
+      menuId,
+      name: name || menuId || "",
+      quantity: Math.max(1, Math.floor(qty)),
+      aggregateKey: menuId ?? `name:${name}`,
+    });
   }
   return out;
 }

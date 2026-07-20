@@ -10,6 +10,7 @@ import {
 } from "@/lib/merchant/merchant-role-capabilities";
 import { recordMerchantAuditEvent } from "@/lib/merchant/record-merchant-audit";
 import { pickUploadedMenuImageUrl } from "@/lib/menus/upload-menu-image";
+import { patchTenantStoreSettings } from "@/lib/tenant/patch-tenant-store-settings";
 import { createServiceSupabase } from "@/lib/supabase/create-service-client";
 
 const MAX_NAME = 80;
@@ -39,21 +40,9 @@ async function upsertSettings(
   actorUserId: string,
   auditAction: string,
 ): Promise<{ ok: true } | { ok: false; code: string }> {
-  const client = createServiceSupabase();
-  if (!client) return { ok: false, code: "no_service" };
-
-  const { error } = await client.from("tenant_store_settings").upsert(
-    {
-      tenant_slug: tenant,
-      ...patch,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "tenant_slug" },
-  );
-
-  if (error) {
-    console.error("[merchant-more-actions]", error.code ?? "", error.message);
-    return { ok: false, code: "db" };
+  const result = await patchTenantStoreSettings(tenant, patch);
+  if (!result.ok) {
+    return { ok: false, code: result.code };
   }
 
   void recordMerchantAuditEvent({
@@ -73,34 +62,44 @@ export async function updateMerchantStoreProfileFromForm(formData: FormData): Pr
   }
 
   const display_name = trim(formData.get("display_name"), MAX_NAME);
-  let logo_url = trim(formData.get("logo_url"), MAX_URL);
+  if (!display_name) {
+    moreUrl(access.tenant, "store", { e: "empty_name" });
+  }
   const clearLogo = formData.get("clear_logo") === "1";
+  const patchLogo = clearLogo || formData.has("logo_url");
 
   const client = createServiceSupabase();
   if (!client) {
     moreUrl(access.tenant, "store", { e: "no_service" });
   }
 
-  const logoFile = formData.get("logo_file");
-  if (logoFile instanceof File && logoFile.size > 0) {
-    const proxy = new FormData();
-    proxy.set("file", logoFile);
-    const uploaded = await pickUploadedMenuImageUrl(client, proxy, access.tenant);
-    if (!uploaded.ok) {
-      const detail = encodeURIComponent(uploaded.message.slice(0, 120));
-      moreUrl(access.tenant, "store", { e: "logo_upload", d: detail });
+  const patch: Record<string, unknown> = {
+    display_name,
+  };
+
+  if (patchLogo) {
+    let logo_url = trim(formData.get("logo_url"), MAX_URL);
+
+    const logoFile = formData.get("logo_file");
+    if (logoFile instanceof File && logoFile.size > 0) {
+      const proxy = new FormData();
+      proxy.set("file", logoFile);
+      const uploaded = await pickUploadedMenuImageUrl(client, proxy, access.tenant);
+      if (!uploaded.ok) {
+        const detail = encodeURIComponent(uploaded.message.slice(0, 120));
+        moreUrl(access.tenant, "store", { e: "logo_upload", d: detail });
+      }
+      if (uploaded.url) logo_url = uploaded.url;
+    } else if (clearLogo) {
+      logo_url = "";
     }
-    if (uploaded.url) logo_url = uploaded.url;
-  } else if (clearLogo) {
-    logo_url = "";
+
+    patch.logo_url = logo_url || null;
   }
 
   const result = await upsertSettings(
     access.tenant,
-    {
-      display_name: display_name || null,
-      logo_url: logo_url || null,
-    },
+    patch,
     access.userId,
     "store_profile_update",
   );
@@ -108,6 +107,12 @@ export async function updateMerchantStoreProfileFromForm(formData: FormData): Pr
   if (!result.ok) {
     moreUrl(access.tenant, "store", { e: result.code });
   }
+
+  const tenantEnc = encodeURIComponent(access.tenant);
+  revalidatePath(`/m/${tenantEnc}`, "layout");
+  revalidatePath(`/m/${tenantEnc}/more/store`);
+  revalidatePath(`/t/${tenantEnc}`, "layout");
+
   moreUrl(access.tenant, "store", { ok: "saved" });
 }
 

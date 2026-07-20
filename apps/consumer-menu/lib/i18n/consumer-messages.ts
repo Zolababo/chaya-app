@@ -110,7 +110,7 @@ const KO: CoreMessageTree = {
     tableNone: "테이블 번호 없음",
     tableBadge: "테이블 {table}",
     invalidTableQr:
-      "등록되지 않은 테이블 QR입니다. 테이블에 붙은 QR을 다시 스캔하거나 아래에서 테이블을 선택해 주세요.",
+      "등록되지 않은 테이블 번호입니다. 테이블에 붙은 QR을 다시 스캔해 주세요.",
     tableLockedHint: "QR로 지정된 테이블입니다. 번호를 바꿀 수 없습니다.",
     languageOpen: "언어 선택",
     languageDialogTitle: "표시 언어",
@@ -172,7 +172,7 @@ const EN: CoreMessageTree = {
     tableNone: "No table number",
     tableBadge: "Table {table}",
     invalidTableQr:
-      "This table QR is not registered. Scan the QR on your table or select your table below.",
+      "This table number is not registered. Scan the QR on your table again.",
     tableLockedHint: "Table set by QR. You cannot change the number.",
     languageOpen: "Choose language",
     languageDialogTitle: "Display language",
@@ -234,7 +234,7 @@ const JA: CoreMessageTree = {
     tableNone: "テーブル番号なし",
     tableBadge: "テーブル {table}",
     invalidTableQr:
-      "登録されていないテーブルQRです。テーブルのQRを再度読み取るか、下からテーブルを選んでください。",
+      "登録されていないテーブル番号です。テーブルのQRを再度読み取ってください。",
     tableLockedHint: "QRで指定されたテーブルです。番号は変更できません。",
     languageOpen: "言語を選ぶ",
     languageDialogTitle: "表示言語",

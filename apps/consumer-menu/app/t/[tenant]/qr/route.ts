@@ -16,24 +16,25 @@ export async function GET(request: NextRequest, ctx: Ctx) {
   const tableRaw = request.nextUrl.searchParams.get("table")?.trim() ?? "";
   const tsig = request.nextUrl.searchParams.get("tsig")?.trim() ?? "";
 
-  const menuPath = buildConsumerTableUrlPath(slug, tableRaw || "");
-  const redirectUrl = new URL(menuPath, request.nextUrl.origin);
+  const menuHomeUrl = new URL(`/t/${encodeURIComponent(slug)}`, request.nextUrl.origin);
 
   if (!tableRaw) {
-    return NextResponse.redirect(new URL(`/t/${encodeURIComponent(slug)}`, request.nextUrl.origin));
+    return NextResponse.redirect(menuHomeUrl);
   }
 
   const tableCheck = await validateGuestTableNo(slug, tableRaw);
   if (!tableCheck.ok || !tableCheck.tableNo) {
-    redirectUrl.searchParams.set("e", "invalid_table");
-    return NextResponse.redirect(redirectUrl);
+    menuHomeUrl.searchParams.set("e", "invalid_table");
+    return NextResponse.redirect(menuHomeUrl);
   }
 
   if (!verifyStaticTableQr(slug, tableCheck.tableNo, tsig)) {
-    redirectUrl.searchParams.set("e", "table_qr");
-    return NextResponse.redirect(redirectUrl);
+    menuHomeUrl.searchParams.set("e", "table_qr");
+    return NextResponse.redirect(menuHomeUrl);
   }
 
+  const menuPath = buildConsumerTableUrlPath(slug, tableCheck.tableNo);
+  const redirectUrl = new URL(menuPath, request.nextUrl.origin);
   const gate = mintTableOrderGate(slug, tableCheck.tableNo);
   const res = NextResponse.redirect(redirectUrl);
   res.cookies.set(gate.cookieName, gate.value, {

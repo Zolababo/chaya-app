@@ -34,7 +34,7 @@ export async function GET(req: NextRequest) {
   return new NextResponse(new Uint8Array(out), {
     headers: {
       "Content-Type": "image/webp",
-      "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
+      "Cache-Control": "public, s-maxage=86400, max-age=86400, stale-while-revalidate=604800",
     },
   });
 }

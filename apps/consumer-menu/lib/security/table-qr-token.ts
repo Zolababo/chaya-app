@@ -5,12 +5,26 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 const DEFAULT_TTL_HOURS = 4;
 const GATE_COOKIE = "chaya_table_order_gate";
 
-function tokenSecret(): string | null {
-  const raw =
-    process.env.CONSUMER_TABLE_QR_TOKEN_SECRET?.trim() ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
-    "";
+function dedicatedTableQrSecret(): string | null {
+  const raw = process.env.CONSUMER_TABLE_QR_TOKEN_SECRET?.trim() ?? "";
   return raw.length >= 16 ? raw : null;
+}
+
+/** 로컬 개발 전용 — 프로덕션 HMAC에는 service role 키를 쓰지 않음. */
+function devFallbackTableQrSecret(): string | null {
+  if (process.env.NODE_ENV === "production") return null;
+  const raw = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ?? "";
+  return raw.length >= 16 ? raw : null;
+}
+
+function tokenSecret(): string | null {
+  return dedicatedTableQrSecret() ?? devFallbackTableQrSecret();
+}
+
+/** 전용 시크릿 없을 때 로컬만 검증 스킵. 프로덕션은 항상 검증(미설정 시 실패). */
+export function tableQrVerificationBypassed(): boolean {
+  if (dedicatedTableQrSecret()) return false;
+  return process.env.NODE_ENV !== "production";
 }
 
 export function isTableQrTokenConfigured(): boolean {
@@ -47,7 +61,8 @@ export function signStaticTableQr(tenant: string, tableCode: string): string {
 }
 
 export function verifyStaticTableQr(tenant: string, tableCode: string, tsig: string): boolean {
-  if (!isTableQrTokenConfigured()) return true;
+  if (tableQrVerificationBypassed()) return true;
+  if (!tokenSecret()) return false;
   const sig = tsig.trim();
   if (!sig) return false;
   try {
@@ -93,7 +108,8 @@ export function verifyTableOrderGate(
   tableCode: string,
   nowMs = Date.now(),
 ): TableOrderGateVerifyResult {
-  if (!isTableQrTokenConfigured()) return { ok: true, iatSec: 0 };
+  if (tableQrVerificationBypassed()) return { ok: true, iatSec: 0 };
+  if (!tokenSecret()) return { ok: false, code: "table_qr_invalid" };
 
   const raw = cookieValue?.trim() ?? "";
   const dot = raw.lastIndexOf(".");

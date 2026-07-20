@@ -29,6 +29,18 @@ function contentSecurityPolicy(): string {
   return directives.join("; ");
 }
 
+/** `is-allowed-menu-image-url.ts` 와 동일 — NEXT_PUBLIC_SUPABASE_URL hostname */
+function supabaseStorageRemotePatterns(): NonNullable<NextConfig["images"]>["remotePatterns"] {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  if (!supabaseUrl) return [];
+  try {
+    const hostname = new URL(supabaseUrl).hostname;
+    return [{ protocol: "https", hostname, pathname: "/**" }];
+  } catch {
+    return [];
+  }
+}
+
 const nextConfig: NextConfig = {
   /** 스택 지문 노출 완화 (동작 동일) */
   poweredByHeader: false,
@@ -49,6 +61,9 @@ const nextConfig: NextConfig = {
   },
   turbopack: {
     root: workspaceRoot,
+  },
+  images: {
+    remotePatterns: supabaseStorageRemotePatterns(),
   },
   async headers() {
     const baseHeaders = [
