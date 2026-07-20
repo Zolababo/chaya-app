@@ -24,7 +24,7 @@
     "cert:pack": "node ./scripts/generate-cert-readiness-pack.mjs"
   },
   "devDependencies": {
-    "turbo": "^2.10.3"
+    "turbo": "^2.10.5"
   },
   "pnpm": {
     "overrides": {
