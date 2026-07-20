@@ -100,6 +100,8 @@ export function merchantOrdersActionErrorMessage(code: string | undefined): stri
       return "이 테이블에 결제할 주문이 없습니다.";
     case "table_session_not_ready":
       return "테이블의 모든 주문이 서빙완료된 뒤에 결제할 수 있습니다.";
+    case "print_queue":
+      return "주방 출력 요청에 실패했습니다. 프린터 연결을 확인해 주세요.";
     default:
       return "처리 중 오류가 났습니다. 다시 시도해 주세요.";
   }
@@ -119,6 +121,8 @@ export function merchantOrdersActionSuccessMessage(code: string | undefined): st
       return "접수할 대기 주문이 없습니다.";
     case "table_session_paid":
       return "테이블 결제를 완료했습니다.";
+    case "print_queued":
+      return "주방 출력을 요청했습니다. 프린터가 연결되어 있으면 곧 출력됩니다.";
     default:
       return null;
   }

@@ -1,0 +1,19 @@
+{
+  "name": "@chaya/kitchen-print-bridge",
+  "private": true,
+  "version": "0.1.0",
+  "description": "CHAYA ESC/POS kitchen print bridge (1회 설치)",
+  "type": "module",
+  "bin": {
+    "chaya-kitchen-bridge": "./src/cli.mjs"
+  },
+  "scripts": {
+    "start": "node ./src/cli.mjs",
+    "pair": "node ./src/cli.mjs pair",
+    "run": "node ./src/cli.mjs run",
+    "test-print": "node ./src/cli.mjs test-print"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  }
+}

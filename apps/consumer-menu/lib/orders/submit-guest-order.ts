@@ -5,6 +5,7 @@ import type { GuestOrderErrorCode, GuestOrderErrorParams } from "@/lib/i18n/gues
 import { trackExperienceEvent } from "@/lib/experience/track-experience-event";
 import { attachOrderToOpenTableSession } from "@/lib/merchant/table-session";
 import { runMerchantGuestOrderCreatedNotification } from "@/lib/notifications/merchant-notification-pipeline";
+import { enqueueKitchenPrintForNewOrder } from "@/lib/kitchen-print/enqueue";
 import {
   fetchTenantStoreSettings,
   guestOrderAcceptanceBlock,
@@ -174,6 +175,16 @@ export async function submitGuestOrder(input: {
   } catch (e) {
     console.error("[submitGuestOrder] merchant notification", e);
   }
+
+  void enqueueKitchenPrintForNewOrder({
+    tenantSlug: slug,
+    orderId: orderIdStr,
+    orderNo,
+    tableNo: tableCheck.tableNo || null,
+    guestNote: note || null,
+    items: orderedItems,
+    totalPrice: total_price,
+  });
 
   if (sid) {
     void trackExperienceEvent({

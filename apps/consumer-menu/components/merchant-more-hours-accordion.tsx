@@ -79,6 +79,7 @@ export function MerchantMoreHoursAccordion({
               salesDayCutoff,
               kakaoAlimtalkLinkedAt: null,
               billingPlan: "starter",
+              kitchenPrintEnabled: false,
             }}
             canEdit={canEdit}
             embedded

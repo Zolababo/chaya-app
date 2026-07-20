@@ -6,6 +6,7 @@ import {
   Headphones,
   KeyRound,
   Pencil,
+  Printer,
   Smartphone,
 } from "lucide-react";
 
@@ -94,6 +95,15 @@ export function MerchantMoreHubContent({
           icon={<MerchantSettingsIconBox icon={Bell} accent="orange" />}
           title="주문 알림"
           sub="알림음 · 진동 · 푸시"
+          trailing={<MerchantSettingsChevron />}
+        />
+        <MerchantSettingsRowDivider />
+        <MerchantSettingsRow
+          href={`${base}/more/kitchen-printer`}
+          onClick={onNavigate}
+          icon={<MerchantSettingsIconBox icon={Printer} accent="orange" />}
+          title="주방 프린터"
+          sub="ESC/POS · 브리지 1회 설치"
           trailing={<MerchantSettingsChevron />}
         />
       </MerchantSettingsSection>

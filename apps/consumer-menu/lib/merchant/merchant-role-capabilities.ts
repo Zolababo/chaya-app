@@ -50,6 +50,11 @@ export function canManageMerchantHours(role: MerchantRole): boolean {
   return role === "owner" || role === "staff";
 }
 
+/** 주방 프린터 브리지 설정·페어링. */
+export function canManageKitchenPrint(role: MerchantRole): boolean {
+  return role === "owner" || role === "staff";
+}
+
 /** 브라우저 웹 푸시 구독(대시보드). 조회 전용 역할은 구독 비활성. */
 export function canUseMerchantWebPush(role: MerchantRole): boolean {
   return !isMerchantReadOnlyConsoleRole(role);

@@ -2,7 +2,10 @@
 
 import { MerchantOrderCancelPanel } from "@/components/merchant-order-cancel-panel";
 import { MerchantGuestVisitStrip } from "@/components/merchant-guest-visit-strip";
-import { updateOrderStatusFromForm } from "@/app/m/[tenant]/orders/actions";
+import {
+  reprintKitchenOrderFromForm,
+  updateOrderStatusFromForm,
+} from "@/app/m/[tenant]/orders/actions";
 import { formatConsumerOrderNo } from "@/lib/orders/format-order-no";
 import { merchantCancelReasonLabel } from "@/lib/orders/merchant-cancel-reasons";
 import { MerchantOrderActionSubmit } from "@/components/merchant-order-action-submit";
@@ -138,6 +141,7 @@ export function MerchantOrderQueueCard({
   const primary = quick.filter((a) => a.tone === "primary");
   const hasCancel = quick.some((a) => a.status === "cancelled");
   const showActions = canMutateOrders && !terminal && (primary.length > 0 || hasCancel);
+  const showReprint = canMutateOrders && row.status !== "cancelled";
   const isDelayed = !!(delayedIds?.has(row.id));
   const elapsed = elapsedInfo(minutes, row.status);
 
@@ -276,6 +280,31 @@ export function MerchantOrderQueueCard({
               ordersTab={ordersTab}
             />
           ) : null}
+          {showReprint ? (
+            <form action={reprintKitchenOrderFromForm} className="w-full">
+              <input type="hidden" name="tenant_slug" value={tenant} />
+              <input type="hidden" name="order_id" value={row.id} />
+              <input type="hidden" name="orders_tab" value={ordersTab} />
+              <MerchantOrderActionSubmit
+                label="주방 다시 출력"
+                pendingLabel="출력 요청 중…"
+                className="w-full rounded-xl border border-zinc-200 bg-white py-2.5 text-[13px] font-bold text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
+              />
+            </form>
+          ) : null}
+        </div>
+      ) : showReprint ? (
+        <div className="space-y-1.5 px-4 pb-4">
+          <form action={reprintKitchenOrderFromForm} className="w-full">
+            <input type="hidden" name="tenant_slug" value={tenant} />
+            <input type="hidden" name="order_id" value={row.id} />
+            <input type="hidden" name="orders_tab" value={ordersTab} />
+            <MerchantOrderActionSubmit
+              label="주방 다시 출력"
+              pendingLabel="출력 요청 중…"
+              className="w-full rounded-xl border border-zinc-200 bg-white py-2.5 text-[13px] font-bold text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
+            />
+          </form>
         </div>
       ) : null}
     </li>

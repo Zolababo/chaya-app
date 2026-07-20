@@ -6,6 +6,7 @@ import { canMutateMerchantOrders } from "@/lib/merchant/merchant-role-capabiliti
 import { requireMerchantOrderMutation } from "@/lib/merchant/require-merchant-action";
 import { recordMerchantAuditEvent } from "@/lib/merchant/record-merchant-audit";
 import { fireMerchantOrderStatusChangedNotification } from "@/lib/notifications/merchant-notification-pipeline";
+import { enqueueKitchenPrintReprint } from "@/lib/kitchen-print/enqueue";
 import { isMerchantOrdersTab, type MerchantOrdersTab } from "@/lib/merchant/merchant-orders-tab";
 import { ordersTabAfterStatusChange } from "@/lib/orders/merchant-order-stage";
 import { isMerchantCancelReason } from "@/lib/orders/merchant-cancel-reasons";
@@ -276,3 +277,39 @@ export async function completeTableSessionFromForm(formData: FormData): Promise<
 
   redirectBack(tenant, { ok: "table_session_paid", ordersTab: ordersTab ?? "paid" });
 }
+
+/** 주방 프린터 재출력 — 새 print job 생성. */
+export async function reprintKitchenOrderFromForm(formData: FormData): Promise<void> {
+  const { userId, role } = await requireMerchantOrderMutation(formData);
+  if (!canMutateMerchantOrders(role)) {
+    const tenant = String(formData.get("tenant_slug") ?? "").trim();
+    redirectBack(tenant, { err: "forbidden" });
+  }
+
+  const tenant = String(formData.get("tenant_slug") ?? "").trim();
+  const orderId = String(formData.get("order_id") ?? "").trim();
+  const ordersTabRaw = String(formData.get("orders_tab") ?? "").trim();
+  const ordersTab = isMerchantOrdersTab(ordersTabRaw) ? ordersTabRaw : null;
+
+  if (!tenant || !UUID_RE.test(orderId)) {
+    redirectBack(tenant || "demo", { err: "bad_request", ordersTab });
+  }
+
+  const result = await enqueueKitchenPrintReprint({ tenantSlug: tenant, orderId });
+  if (!result.ok) {
+    redirectBack(tenant, {
+      err: result.code === "not_found" ? "not_found" : "print_queue",
+      ordersTab,
+    });
+  }
+
+  void recordMerchantAuditEvent({
+    tenantSlug: tenant,
+    actorUserId: userId,
+    action: "kitchen_print_reprint",
+    detail: { order_id: orderId, job_id: result.jobId },
+  });
+
+  redirectBack(tenant, { ok: "print_queued", ordersTab });
+}
+

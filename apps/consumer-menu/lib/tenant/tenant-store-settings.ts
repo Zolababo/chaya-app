@@ -44,6 +44,8 @@ export type TenantStoreSettings = {
   salesDayCutoff: string;
   kakaoAlimtalkLinkedAt: string | null;
   billingPlan: TenantBillingPlan;
+  /** 주방 ESC/POS 브리지 출력 큐 사용 */
+  kitchenPrintEnabled: boolean;
 };
 
 function parseRow(tenantSlug: string, row: Record<string, unknown> | null): TenantStoreSettings {
@@ -61,6 +63,7 @@ function parseRow(tenantSlug: string, row: Record<string, unknown> | null): Tena
       salesDayCutoff: "04:00",
       kakaoAlimtalkLinkedAt: null,
       billingPlan: "starter",
+      kitchenPrintEnabled: false,
     };
   }
   return {
@@ -80,6 +83,7 @@ function parseRow(tenantSlug: string, row: Record<string, unknown> | null): Tena
     kakaoAlimtalkLinkedAt:
       typeof row.kakao_alimtalk_linked_at === "string" ? row.kakao_alimtalk_linked_at : null,
     billingPlan: parseTenantBillingPlan(row.billing_plan),
+    kitchenPrintEnabled: row.kitchen_print_enabled === true,
   };
 }
 
