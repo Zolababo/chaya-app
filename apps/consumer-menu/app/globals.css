@@ -625,6 +625,65 @@ html[data-chaya-consumer][data-consumer-high-contrast] .ring-black\/\[0\.03\] {
   order: 2;
 }
 
+/* 태블릿(세로 포함) — 폰 폭을 벗어나 주문/홈 2열 사용. 하단 탭은 유지 */
+@media (min-width: 768px) {
+  .chaya-app-shell--merchant {
+    --chaya-shell-max: min(64rem, calc(100vw - 2 * var(--chaya-shell-px)));
+  }
+
+  .merchant-orders-two-pane {
+    display: grid;
+    grid-template-columns: minmax(15rem, 38%) minmax(0, 1fr);
+    gap: 0.875rem;
+    align-items: start;
+  }
+
+  .merchant-orders-list-pane {
+    min-width: 0;
+    max-height: calc(100dvh - var(--chaya-merchant-sticky-top) - 8.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .merchant-orders-detail-pane {
+    position: sticky;
+    top: calc(var(--chaya-merchant-sticky-top) + 6.5rem);
+    min-width: 0;
+    max-height: calc(100dvh - var(--chaya-merchant-sticky-top) - 8.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .merchant-dashboard-body {
+    display: grid;
+    grid-template-columns: minmax(14rem, 36%) minmax(0, 1fr);
+    gap: 0.875rem;
+    align-items: start;
+  }
+
+  .merchant-dashboard-summary-pane {
+    order: 1;
+    position: sticky;
+    top: calc(var(--chaya-merchant-sticky-top) + 0.5rem);
+    min-width: 0;
+    max-height: calc(100dvh - var(--chaya-merchant-sticky-top) - 5.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .merchant-dashboard-ops-pane {
+    order: 2;
+    min-width: 0;
+  }
+
+  .merchant-menus-two-pane {
+    display: grid;
+    grid-template-columns: minmax(15rem, 38%) minmax(0, 1fr);
+    gap: 0.875rem;
+    align-items: start;
+  }
+}
+
 @media (min-width: 1024px) and (orientation: landscape) {
   .merchant-shell-with-compact-nav {
     padding-bottom: 1rem;

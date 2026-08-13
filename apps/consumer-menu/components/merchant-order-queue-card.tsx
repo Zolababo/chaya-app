@@ -20,6 +20,8 @@ type Props = {
   row: MerchantOrderRow;
   ordersTab: MerchantOrdersTab;
   canMutateOrders: boolean;
+  /** 매장 공유 심플 모드 — 주 버튼 「다음 단계」 */
+  orderFlowSimple?: boolean;
   /** 지연 주문 ID 세트 — 조리 10분 초과 강조 표시용 */
   delayedIds?: Set<string>;
 };
@@ -94,8 +96,15 @@ const ACTION_BTN_CLASS: Record<string, string> = {
   completed: "bg-emerald-500 hover:bg-emerald-600 active:scale-[0.98] text-white",
 };
 
-function actionBtnLabel(nextStatus: string, tableNo: string | null): string {
+function actionBtnLabel(
+  nextStatus: string,
+  tableNo: string | null,
+  opts?: { simple?: boolean; actionLabel?: string },
+): string {
   const t = tableNo ? `${tableNo}번 테이블 ` : "";
+  if (opts?.simple && opts.actionLabel) {
+    return `✓ ${t}${opts.actionLabel}`;
+  }
   switch (nextStatus) {
     case "preparing": return `✓ ${t}조리 시작`;
     case "ready":     return `✓ ${t}서빙 완료`;
@@ -129,11 +138,13 @@ export function MerchantOrderQueueCard({
   row,
   ordersTab,
   canMutateOrders,
+  orderFlowSimple = false,
   delayedIds,
 }: Props) {
   const label = formatConsumerOrderNo(row.order_no, row.id);
   const quick = merchantOrderQuickActions(row.status, {
     tableSessionPay: orderUsesTableSessionPay(row.table_session_id, row.table_no),
+    simple: orderFlowSimple,
   });
   const minutes = minutesSince(row.created_at);
   const terminal = isMerchantOrdersTerminalTab(ordersTab);
@@ -264,7 +275,10 @@ export function MerchantOrderQueueCard({
               <input type="hidden" name="status" value={action.status} />
               <input type="hidden" name="orders_tab" value={ordersTab} />
               <MerchantOrderActionSubmit
-                label={actionBtnLabel(action.status, row.table_no)}
+                label={actionBtnLabel(action.status, row.table_no, {
+                  simple: orderFlowSimple,
+                  actionLabel: action.label,
+                })}
                 className={[
                   "w-full rounded-xl py-3.5 text-[15px] font-extrabold",
                   ACTION_BTN_CLASS[action.status] ?? "bg-zinc-200 text-zinc-700",

@@ -27,6 +27,7 @@ const MerchantOrdersQueuePane = dynamic(
 type Props = {
   tenant: string;
   canMutateOrders: boolean;
+  orderFlowSimple?: boolean;
   activeTab: MerchantOrdersTab;
   errCode?: string;
   okCode?: string;
@@ -38,6 +39,7 @@ type Props = {
 export function MerchantOrdersPageClient({
   tenant,
   canMutateOrders,
+  orderFlowSimple = false,
   activeTab,
   errCode,
   okCode,
@@ -114,11 +116,17 @@ export function MerchantOrdersPageClient({
   return (
     <>
       <MerchantOrdersTabs tenant={tenant} active={activeTab} counts={tabCounts} />
-      <MerchantOrdersToolbar summary={toolbarSummary} />
+      <MerchantOrdersToolbar
+        tenant={tenant}
+        summary={toolbarSummary}
+        orderFlowSimple={orderFlowSimple}
+        canEditSimpleMode={canMutateOrders}
+      />
 
       <MerchantOrdersQueuePane
         tenant={tenant}
         canMutateOrders={canMutateOrders}
+        orderFlowSimple={orderFlowSimple}
         activeTab={activeTab}
         errCode={errCode}
         okCode={okCode}

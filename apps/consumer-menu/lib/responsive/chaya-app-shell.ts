@@ -6,7 +6,7 @@
 /** 손님 `/t/*` — 본문·하단 nav·장바구니 bar 정렬 */
 export const chayaConsumerShellClass = "chaya-app-shell chaya-app-shell--consumer";
 
-/** 점주 `/m/{tenant}/*` — 4탭 SPA 본문 */
+/** 점주 `/m/{tenant}/*` — 4탭 SPA 본문 (768+ 태블릿·1024 가로 PC 폭은 globals.css) */
 export const chayaMerchantShellClass = "chaya-app-shell chaya-app-shell--merchant";
 
 /** 하단 고정 nav / sticky bar 내부 — 본문과 동일 max-width */

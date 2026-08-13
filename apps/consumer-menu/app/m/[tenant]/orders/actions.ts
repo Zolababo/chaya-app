@@ -1,7 +1,9 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { getMerchantTenantActionAccess } from "@/lib/merchant/merchant-access";
 import { canMutateMerchantOrders } from "@/lib/merchant/merchant-role-capabilities";
 import { requireMerchantOrderMutation } from "@/lib/merchant/require-merchant-action";
 import { recordMerchantAuditEvent } from "@/lib/merchant/record-merchant-audit";
@@ -15,6 +17,7 @@ import { recordCompletedStoreVisit } from "@/lib/merchant/guest-order-context";
 import { completeTableSession } from "@/lib/merchant/table-session";
 import { createServiceSupabase } from "@/lib/supabase/create-service-client";
 import { orderUsesTableSessionPay } from "@/lib/orders/order-table-session-pay";
+import { patchTenantStoreSettings } from "@/lib/tenant/patch-tenant-store-settings";
 
 const BATCH_ACCEPT_MAX = 80;
 
@@ -276,6 +279,31 @@ export async function completeTableSessionFromForm(formData: FormData): Promise<
   });
 
   redirectBack(tenant, { ok: "table_session_paid", ordersTab: ordersTab ?? "paid" });
+}
+
+/** 심플 모드 on/off — 매장 공유(`tenant_store_settings.order_flow_simple`). 리다이렉트 없음. */
+export async function setOrderFlowSimpleFromForm(formData: FormData): Promise<void> {
+  const access = await getMerchantTenantActionAccess(formData);
+  if (!access || !canMutateMerchantOrders(access.role)) {
+    return;
+  }
+
+  const enabled = String(formData.get("enabled") ?? "") === "1";
+  const result = await patchTenantStoreSettings(access.tenant, {
+    order_flow_simple: enabled,
+  });
+  if (!result.ok) return;
+
+  void recordMerchantAuditEvent({
+    tenantSlug: access.tenant,
+    actorUserId: access.userId,
+    action: "order_flow_simple",
+    detail: { enabled },
+  });
+
+  const t = encodeURIComponent(access.tenant);
+  revalidatePath(`/m/${t}`, "layout");
+  revalidatePath(`/m/${t}/orders`);
 }
 
 /** 주방 프린터 재출력 — 새 print job 생성. */
