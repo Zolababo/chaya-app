@@ -26,6 +26,8 @@ type Props = {
   role: MerchantRole;
   canManageMenus: boolean;
   canMutateOrders: boolean;
+  /** 매장 공유 심플 모드 — 주문 주 버튼 「다음 단계」 */
+  orderFlowSimple?: boolean;
   children: ReactNode;
 };
 
@@ -62,6 +64,7 @@ export function MerchantMainTabShell({
   role,
   canManageMenus,
   canMutateOrders,
+  orderFlowSimple = false,
   children,
 }: Props) {
   const pathname = usePathname() ?? "";
@@ -154,6 +157,7 @@ export function MerchantMainTabShell({
         <MerchantOrdersPageClient
           tenant={tenant}
           canMutateOrders={canMutateOrders}
+          orderFlowSimple={orderFlowSimple}
           activeTab={ordersTab}
           errCode={sp.e}
           okCode={sp.ok}

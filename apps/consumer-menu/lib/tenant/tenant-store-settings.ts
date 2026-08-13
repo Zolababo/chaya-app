@@ -46,6 +46,8 @@ export type TenantStoreSettings = {
   billingPlan: TenantBillingPlan;
   /** 주방 ESC/POS 브리지 출력 큐 사용 */
   kitchenPrintEnabled: boolean;
+  /** 주문 큐 심플 모드(매장 공유) — 주 버튼 「다음 단계」 */
+  orderFlowSimple: boolean;
 };
 
 function parseRow(tenantSlug: string, row: Record<string, unknown> | null): TenantStoreSettings {
@@ -64,6 +66,7 @@ function parseRow(tenantSlug: string, row: Record<string, unknown> | null): Tena
       kakaoAlimtalkLinkedAt: null,
       billingPlan: "starter",
       kitchenPrintEnabled: false,
+      orderFlowSimple: false,
     };
   }
   return {
@@ -84,6 +87,7 @@ function parseRow(tenantSlug: string, row: Record<string, unknown> | null): Tena
       typeof row.kakao_alimtalk_linked_at === "string" ? row.kakao_alimtalk_linked_at : null,
     billingPlan: parseTenantBillingPlan(row.billing_plan),
     kitchenPrintEnabled: row.kitchen_print_enabled === true,
+    orderFlowSimple: row.order_flow_simple === true,
   };
 }
 

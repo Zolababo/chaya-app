@@ -80,6 +80,7 @@ export function MerchantMoreHoursAccordion({
               kakaoAlimtalkLinkedAt: null,
               billingPlan: "starter",
               kitchenPrintEnabled: false,
+              orderFlowSimple: false,
             }}
             canEdit={canEdit}
             embedded

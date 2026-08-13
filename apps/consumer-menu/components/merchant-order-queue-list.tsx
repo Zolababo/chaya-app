@@ -11,6 +11,7 @@ type Props = {
   rows: MerchantOrderRow[];
   ordersTab: MerchantOrdersTab;
   canMutateOrders: boolean;
+  orderFlowSimple?: boolean;
   /** 10분 초과 조리 주문 ID 목록 */
   delayedOrderIds?: string[];
   /** 가로 2-pane — compact 목록 */
@@ -37,6 +38,7 @@ export function MerchantOrderQueueList({
   rows,
   ordersTab,
   canMutateOrders,
+  orderFlowSimple = false,
   delayedOrderIds,
   twoPane = false,
   selectedOrderId = null,
@@ -65,6 +67,7 @@ export function MerchantOrderQueueList({
         row={row}
         ordersTab={ordersTab}
         canMutateOrders={canMutateOrders}
+        orderFlowSimple={orderFlowSimple}
         delayedIds={delayedIds}
       />
     );

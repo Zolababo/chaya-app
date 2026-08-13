@@ -84,6 +84,8 @@
 
 ## 6) 지금 이후(런칭 직후 ~ 1주일)
 
+파일럿 방어·고정 카운터: `docs/MERCHANT_PILOT_DEFENSE_CHECKLIST.md` (적응형 폴링·Wake Lock·알림 권한·프린터 E2E·심플 모드).
+
 기능·DB·품절 E2E까지 확인했다면, **다음은 “운영 리듬”을 고정**하는 단계입니다.
 
 - [ ] **배포 호스트**가 실제 매장이 쓸 주소인지 확정(Vercel Production, `NEXT_PUBLIC_SITE_URL` 일치)

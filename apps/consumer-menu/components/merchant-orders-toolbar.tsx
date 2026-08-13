@@ -1,5 +1,7 @@
 "use client";
 
+import { MerchantLiveStatusChip } from "@/components/merchant-live-status-chip";
+import { MerchantOrderFlowSimpleToggle } from "@/components/merchant-order-flow-simple-toggle";
 import { OrderStatusRefresh } from "@/components/order-status-refresh";
 import { chayaAppShellBleedClass } from "@/lib/responsive/chaya-app-shell";
 
@@ -12,7 +14,10 @@ export type MerchantOrdersSummary = {
 };
 
 type Props = {
+  tenant: string;
   summary: MerchantOrdersSummary;
+  orderFlowSimple: boolean;
+  canEditSimpleMode: boolean;
 };
 
 type ChipProps = {
@@ -37,7 +42,12 @@ function SummaryChip({ label, colorClass, dotClass, pulse }: ChipProps) {
   );
 }
 
-export function MerchantOrdersToolbar({ summary }: Props) {
+export function MerchantOrdersToolbar({
+  tenant,
+  summary,
+  orderFlowSimple,
+  canEditSimpleMode,
+}: Props) {
   const total = summary.pending + summary.cooking + summary.ready;
 
   return (
@@ -45,13 +55,8 @@ export function MerchantOrdersToolbar({ summary }: Props) {
       className={`${chayaAppShellBleedClass} border-b border-zinc-100 bg-white/95 py-2 dark:border-zinc-800 dark:bg-zinc-950/95`}
     >
       <div className="flex items-center justify-between gap-2">
-        {/* 요약 칩 스크롤 */}
         <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {/* 실시간 뱃지 */}
-          <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400">
-            <span className="h-[5px] w-[5px] animate-pulse rounded-full bg-emerald-500" />
-            실시간
-          </span>
+          <MerchantLiveStatusChip />
 
           {total > 0 ? (
             <span className="h-3.5 w-px shrink-0 bg-zinc-200 dark:bg-zinc-700" />
@@ -98,8 +103,14 @@ export function MerchantOrdersToolbar({ summary }: Props) {
           ) : null}
         </div>
 
-        {/* 새로고침 */}
-        <OrderStatusRefresh compact autoRefresh={false} />
+        <div className="flex shrink-0 items-center gap-1.5">
+          <MerchantOrderFlowSimpleToggle
+            tenant={tenant}
+            enabled={orderFlowSimple}
+            canEdit={canEditSimpleMode}
+          />
+          <OrderStatusRefresh compact autoRefresh={false} />
+        </div>
       </div>
     </div>
   );

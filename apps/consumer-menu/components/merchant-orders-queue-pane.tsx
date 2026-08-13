@@ -24,6 +24,7 @@ import { useMerchantWideLandscape } from "@/lib/responsive/use-merchant-wide-lan
 export type MerchantOrdersQueuePaneProps = {
   tenant: string;
   canMutateOrders: boolean;
+  orderFlowSimple?: boolean;
   activeTab: MerchantOrdersTab;
   errCode?: string;
   okCode?: string;
@@ -37,6 +38,7 @@ export type MerchantOrdersQueuePaneProps = {
 export function MerchantOrdersQueuePane({
   tenant,
   canMutateOrders,
+  orderFlowSimple = false,
   activeTab,
   errCode,
   okCode,
@@ -122,6 +124,7 @@ export function MerchantOrdersQueuePane({
               rows={rows}
               ordersTab={activeTab}
               canMutateOrders={canMutateOrders}
+              orderFlowSimple={orderFlowSimple}
               delayedOrderIds={delayedOrderIds}
               twoPane={wideLandscape}
               selectedOrderId={selectedOrderId}
@@ -136,6 +139,7 @@ export function MerchantOrdersQueuePane({
                   row={selectedRow}
                   ordersTab={activeTab}
                   canMutateOrders={canMutateOrders}
+                  orderFlowSimple={orderFlowSimple}
                   delayedIds={delayedIds}
                 />
               ) : (
